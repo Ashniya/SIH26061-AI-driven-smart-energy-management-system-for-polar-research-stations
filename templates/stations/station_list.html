@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block nav_stations %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">{{ page_title }}</h1>
+</div>
+<div class="station-grid">
+  {% for station in stations %}
+  <div class="station-card status-{{ station.status }}">
+    <div class="station-card-header">
+      <span class="station-code">{{ station.code }}</span>
+      <span class="station-status status-badge-{{ station.status }}">{{ station.get_status_display }}</span>
+    </div>
+    <h3 class="station-name">{{ station.name }}</h3>
+    <p class="station-meta">{{ station.get_region_display }} · {{ station.latitude }}°, {{ station.longitude }}°</p>
+    <div class="station-metrics">
+      <div class="metric"><span class="metric-label">Capacity</span><span class="metric-value">{{ station.total_installed_capacity_kw }} kW</span></div>
+      <div class="metric"><span class="metric-label">Battery</span><span class="metric-value">{{ station.battery_capacity_kwh }} kWh</span></div>
+      <div class="metric"><span class="metric-label">Personnel</span><span class="metric-value">{{ station.personnel_count }}</span></div>
+    </div>
+    <div class="station-card-footer">
+      <a href="{% url 'stations:detail' station.code %}" class="btn btn-sm btn-outline">Details →</a>
+    </div>
+  </div>
+  {% empty %}
+  <div class="empty-state">
+    <p>No stations. Run <code>python manage.py seed_demo_stations</code> to populate.</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

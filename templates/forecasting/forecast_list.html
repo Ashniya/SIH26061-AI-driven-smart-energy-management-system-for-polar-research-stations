@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">{{ page_title }}</h1>
+</div>
+<div class="table-container">
+  <table class="data-table">
+    <thead>
+      <tr><th>#</th><th>Type</th><th>Horizon (h)</th><th>MAE</th><th>RMSE</th><th>Model</th><th>Created</th></tr>
+    </thead>
+    <tbody>
+      {% for f in forecasts %}
+      <tr>
+        <td><a href="{% url 'forecasting:detail' f.pk %}">{{ f.pk }}</a></td>
+        <td>{{ f.get_forecast_type_display }}</td>
+        <td>{{ f.horizon_hours }}</td>
+        <td>{% if f.mae %}{{ f.mae|floatformat:3 }}{% else %}—{% endif %}</td>
+        <td>{% if f.rmse %}{{ f.rmse|floatformat:3 }}{% else %}—{% endif %}</td>
+        <td>{{ f.model_name }}</td>
+        <td>{{ f.created_at|date:"M d, H:i" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="empty-cell">No forecasts yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

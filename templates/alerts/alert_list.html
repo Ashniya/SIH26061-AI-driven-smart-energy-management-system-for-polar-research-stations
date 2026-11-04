@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block nav_alerts %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">{{ page_title }}</h1>
+</div>
+
+{% if active_alerts %}
+<section class="section">
+  <h2 class="section-title">🔴 Active Alerts ({{ active_alerts|length }})</h2>
+  <div class="alerts-list">
+    {% for alert in active_alerts %}
+    <div class="alert-card severity-{{ alert.severity }}">
+      <div class="alert-header">
+        <span class="alert-severity severity-badge-{{ alert.severity }}">{{ alert.severity|upper }}</span>
+        <span class="alert-station">{{ alert.station.code }}</span>
+        <span class="alert-category">{{ alert.get_category_display }}</span>
+        <span class="alert-time">{{ alert.raised_at|date:"M d, H:i" }}</span>
+      </div>
+      <h4 class="alert-title">{{ alert.title }}</h4>
+      <p class="alert-message">{{ alert.message }}</p>
+      <div class="alert-footer">
+        <form method="post" action="{% url 'alerts:resolve' alert.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-success">✓ Resolve</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% else %}
+<div class="empty-state success-state">
+  <div class="empty-icon">✅</div>
+  <h3>All Clear</h3>
+  <p>No active alerts across all stations.</p>
+</div>
+{% endif %}
+
+{% if resolved_alerts %}
+<section class="section">
+  <h2 class="section-title">Resolved Alerts (recent 30)</h2>
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr><th>Station</th><th>Severity</th><th>Title</th><th>Raised</th><th>Resolved</th></tr>
+      </thead>
+      <tbody>
+        {% for alert in resolved_alerts %}
+        <tr class="resolved-row">
+          <td>{{ alert.station.code }}</td>
+          <td>{{ alert.severity }}</td>
+          <td>{{ alert.title }}</td>
+          <td>{{ alert.raised_at|date:"M d, H:i" }}</td>
+          <td>{{ alert.resolved_at|date:"M d, H:i"|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

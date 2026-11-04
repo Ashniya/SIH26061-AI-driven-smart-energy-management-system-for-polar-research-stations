@@ -1,0 +1,18 @@
+---
+# Django application role tasks
+# These are included by deploy.yml
+- name: Ensure log directory exists
+  ansible.builtin.file:
+    path: /var/log/polargrid
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: '0755'
+
+- name: Ensure results directory exists and is writable
+  ansible.builtin.file:
+    path: "{{ app_dir }}/results"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: '0755'

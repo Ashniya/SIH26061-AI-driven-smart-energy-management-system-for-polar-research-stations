@@ -1,0 +1,11 @@
+# Non-sensitive application variables
+# Sensitive values (passwords, keys) should be stored in Ansible Vault
+app_name: polargrid
+app_user: polargrid
+app_dir: /opt/polargrid
+venv_dir: /opt/polargrid/venv
+python_version: "3.12"
+django_port: 8080
+nginx_server_name: _  # Replace with your domain
+gunicorn_workers: 3
+gunicorn_timeout: 120

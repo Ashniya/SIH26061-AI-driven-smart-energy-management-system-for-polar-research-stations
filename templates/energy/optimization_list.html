@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block nav_opt %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">{{ page_title }}</h1>
+</div>
+<div class="table-container">
+  <table class="data-table">
+    <thead>
+      <tr><th>Run #</th><th>Station</th><th>Status</th><th>Objective (USD)</th><th>Renewable %</th><th>Solve Time</th><th>Started At</th><th>Trigger</th></tr>
+    </thead>
+    <tbody>
+      {% for run in runs %}
+      <tr>
+        <td>#{{ run.pk }}</td>
+        <td><a href="{% url 'stations:detail' run.station.code %}">{{ run.station.code }}</a></td>
+        <td><span class="status-pill status-{{ run.status }}">{{ run.status }}</span></td>
+        <td>{% if run.objective_value %}${{ run.objective_value|floatformat:2 }}{% else %}—{% endif %}</td>
+        <td>{% if run.renewable_fraction %}{{ run.renewable_fraction|floatformat:1 }}%{% else %}—{% endif %}</td>
+        <td>{% if run.solve_time_s %}{{ run.solve_time_s|floatformat:3 }}s{% else %}—{% endif %}</td>
+        <td>{{ run.started_at|date:"M d, H:i" }}</td>
+        <td>{{ run.triggered_by }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" class="empty-cell">No optimization runs yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

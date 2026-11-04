@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ page_title|default:"POLARGRID" }} — AI Energy Management{% endblock %}</title>
+  <meta name="description" content="POLARGRID: AI-Driven Smart Energy Management System for Polar Research Stations — SIH26061, Ministry of Earth Sciences">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/polargrid.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-brand">
+    <span class="brand-icon">❄</span>
+    <span class="brand-name">POLAR<strong>GRID</strong></span>
+    <span class="brand-sub">SIH26061 · MoES</span>
+  </div>
+  {% if user.is_authenticated %}
+  <div class="navbar-links">
+    <a href="{% url 'energy:dashboard' %}" class="nav-link {% block nav_dashboard %}{% endblock %}">Dashboard</a>
+    <a href="{% url 'stations:list' %}" class="nav-link {% block nav_stations %}{% endblock %}">Stations</a>
+    <a href="{% url 'energy:optimization_list' %}" class="nav-link {% block nav_opt %}{% endblock %}">Optimizer</a>
+    <a href="{% url 'alerts:list' %}" class="nav-link {% block nav_alerts %}{% endblock %}">
+      Alerts
+      {% if active_alert_count > 0 %}
+        <span class="badge {% if critical_alert_count > 0 %}badge-critical{% else %}badge-warning{% endif %}">{{ active_alert_count }}</span>
+      {% endif %}
+    </a>
+  </div>
+  <div class="navbar-user">
+    <span class="user-name">{{ user.get_full_name|default:user.username }}</span>
+    <a href="{% url 'accounts:logout' %}" class="btn btn-ghost btn-sm">Sign out</a>
+  </div>
+  {% endif %}
+</nav>
+
+<main class="main-content">
+  {% if messages %}
+    <div class="messages-container">
+      {% for msg in messages %}
+        <div class="message message-{{ msg.tags }}">{{ msg }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <p>POLARGRID &copy; 2026 · Smart India Hackathon SIH26061 · Ministry of Earth Sciences</p>
+</footer>
+
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

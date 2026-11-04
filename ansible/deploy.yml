@@ -1,0 +1,175 @@
+---
+- name: Deploy POLARGRID Django Application
+  hosts: app_servers
+  become: true
+  vars:
+    app_repo_src: "{{ playbook_dir }}/.."
+  tasks:
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: yes
+        cache_valid_time: 3600
+      tags: [setup]
+
+    - name: Install system dependencies
+      ansible.builtin.apt:
+        name:
+          - python3.12
+          - python3.12-venv
+          - python3-pip
+          - nginx
+          - git
+          - libpq-dev
+          - build-essential
+        state: present
+      tags: [setup]
+
+    - name: Create polargrid user
+      ansible.builtin.user:
+        name: "{{ app_user }}"
+        system: yes
+        create_home: yes
+        home: "{{ app_dir }}"
+        shell: /bin/bash
+      tags: [setup]
+
+    - name: Create app directory
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: directory
+        owner: "{{ app_user }}"
+        group: "{{ app_user }}"
+        mode: '0755'
+      tags: [setup]
+
+    - name: Copy application files
+      ansible.builtin.synchronize:
+        src: "{{ app_repo_src }}/"
+        dest: "{{ app_dir }}/"
+        rsync_opts:
+          - "--exclude=.git"
+          - "--exclude=__pycache__"
+          - "--exclude=*.pyc"
+          - "--exclude=db.sqlite3"
+          - "--exclude=.env"
+      tags: [deploy]
+
+    - name: Create virtual environment
+      ansible.builtin.command:
+        cmd: python3.12 -m venv {{ venv_dir }}
+        creates: "{{ venv_dir }}/bin/activate"
+      become_user: "{{ app_user }}"
+      tags: [deploy]
+
+    - name: Install Python dependencies
+      ansible.builtin.pip:
+        requirements: "{{ app_dir }}/requirements.txt"
+        virtualenv: "{{ venv_dir }}"
+        extra_args: "--no-cache-dir"
+      become_user: "{{ app_user }}"
+      tags: [deploy]
+
+    - name: Install gunicorn
+      ansible.builtin.pip:
+        name: [gunicorn, psycopg2-binary]
+        virtualenv: "{{ venv_dir }}"
+      become_user: "{{ app_user }}"
+      tags: [deploy]
+
+    - name: Copy .env file
+      ansible.builtin.template:
+        src: templates/env.j2
+        dest: "{{ app_dir }}/.env"
+        owner: "{{ app_user }}"
+        group: "{{ app_user }}"
+        mode: '0600'
+      tags: [config]
+      notify: Restart gunicorn
+
+    - name: Run database migrations
+      ansible.builtin.command:
+        cmd: "{{ venv_dir }}/bin/python manage.py migrate --noinput"
+        chdir: "{{ app_dir }}"
+      environment:
+        DJANGO_SETTINGS_MODULE: config.settings
+      become_user: "{{ app_user }}"
+      tags: [deploy]
+
+    - name: Collect static files
+      ansible.builtin.command:
+        cmd: "{{ venv_dir }}/bin/python manage.py collectstatic --noinput"
+        chdir: "{{ app_dir }}"
+      environment:
+        DJANGO_SETTINGS_MODULE: config.settings
+      become_user: "{{ app_user }}"
+      tags: [deploy]
+
+    - name: Seed demo stations (idempotent)
+      ansible.builtin.command:
+        cmd: "{{ venv_dir }}/bin/python manage.py seed_demo_stations"
+        chdir: "{{ app_dir }}"
+      become_user: "{{ app_user }}"
+      ignore_errors: true
+      tags: [deploy]
+
+    - name: Install gunicorn systemd service
+      ansible.builtin.template:
+        src: roles/django_app/templates/gunicorn.service.j2
+        dest: /etc/systemd/system/polargrid.service
+        mode: '0644'
+      notify: Reload systemd
+      tags: [config]
+
+    - name: Enable and start polargrid service
+      ansible.builtin.systemd:
+        name: polargrid
+        state: started
+        enabled: yes
+        daemon_reload: yes
+      tags: [config]
+
+    - name: Configure nginx
+      ansible.builtin.template:
+        src: roles/nginx/templates/nginx.conf.j2
+        dest: /etc/nginx/sites-available/polargrid
+        mode: '0644'
+      notify: Reload nginx
+      tags: [config]
+
+    - name: Enable nginx site
+      ansible.builtin.file:
+        src: /etc/nginx/sites-available/polargrid
+        dest: /etc/nginx/sites-enabled/polargrid
+        state: link
+      notify: Reload nginx
+      tags: [config]
+
+    - name: Remove default nginx site
+      ansible.builtin.file:
+        path: /etc/nginx/sites-enabled/default
+        state: absent
+      notify: Reload nginx
+      tags: [config]
+
+    - name: Verify Django health check
+      ansible.builtin.uri:
+        url: "http://localhost:{{ django_port }}/health/"
+        status_code: 200
+      retries: 5
+      delay: 5
+      tags: [deploy]
+
+  handlers:
+    - name: Reload systemd
+      ansible.builtin.systemd:
+        daemon_reload: yes
+
+    - name: Restart gunicorn
+      ansible.builtin.systemd:
+        name: polargrid
+        state: restarted
+
+    - name: Reload nginx
+      ansible.builtin.systemd:
+        name: nginx
+        state: reloaded

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In — POLARGRID{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-logo">❄</div>
+      <h1 class="auth-title">POLAR<strong>GRID</strong></h1>
+      <p class="auth-subtitle">AI-Driven Smart Energy Management<br>for Polar Research Stations</p>
+      <p class="auth-badge">SIH26061 · Ministry of Earth Sciences</p>
+    </div>
+    <form method="post" class="auth-form" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="form-group">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <div class="form-error">{{ field.errors.0 }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+      {% if form.non_field_errors %}
+        <div class="form-error-global">{{ form.non_field_errors.0 }}</div>
+      {% endif %}
+      <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

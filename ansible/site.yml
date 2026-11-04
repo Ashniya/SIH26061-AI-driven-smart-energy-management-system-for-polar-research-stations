@@ -1,0 +1,36 @@
+---
+- import_playbook: deploy.yml
+
+- name: Setup Nagios NRPE on monitored hosts
+  hosts: app_servers
+  become: true
+  tasks:
+    - name: Install NRPE and plugins
+      ansible.builtin.apt:
+        name:
+          - nagios-nrpe-server
+          - nagios-plugins-basic
+          - nagios-plugins-standard
+        state: present
+      tags: [monitoring]
+
+    - name: Configure NRPE allowed hosts
+      ansible.builtin.lineinfile:
+        path: /etc/nagios/nrpe.cfg
+        regexp: '^allowed_hosts='
+        line: "allowed_hosts=127.0.0.1,{{ hostvars['polargrid-monitor']['ansible_host'] }}"
+      notify: Restart NRPE
+      tags: [monitoring]
+
+    - name: Start NRPE
+      ansible.builtin.systemd:
+        name: nagios-nrpe-server
+        state: started
+        enabled: yes
+      tags: [monitoring]
+
+  handlers:
+    - name: Restart NRPE
+      ansible.builtin.systemd:
+        name: nagios-nrpe-server
+        state: restarted

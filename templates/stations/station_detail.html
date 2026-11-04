@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block nav_stations %}active{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ station.name }}</h1>
+    <p class="page-subtitle">{{ station.code }} · {{ station.get_region_display }} · {{ station.latitude }}°, {{ station.longitude }}°</p>
+  </div>
+  <div>
+    <form method="post" action="{% url 'energy:trigger_optimization' station.code %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary">Run Optimizer</button>
+    </form>
+  </div>
+</div>
+
+<!-- Info Grid -->
+<div class="info-grid">
+  <div class="info-card">
+    <h4>Infrastructure</h4>
+    <dl>
+      <dt>Total Capacity</dt><dd>{{ station.total_installed_capacity_kw }} kW</dd>
+      <dt>Solar</dt><dd>{{ station.solar_capacity_kw }} kW</dd>
+      <dt>Wind</dt><dd>{{ station.wind_capacity_kw }} kW</dd>
+      <dt>Diesel</dt><dd>{{ station.diesel_capacity_kw }} kW</dd>
+      <dt>Battery</dt><dd>{{ station.battery_capacity_kwh }} kWh</dd>
+    </dl>
+  </div>
+  <div class="info-card">
+    <h4>Station Info</h4>
+    <dl>
+      <dt>Status</dt><dd><span class="status-pill status-{{ station.status }}">{{ station.get_status_display }}</span></dd>
+      <dt>Personnel</dt><dd>{{ station.personnel_count }}</dd>
+      <dt>Altitude</dt><dd>{{ station.altitude_m }} m</dd>
+      <dt>Established</dt><dd>{{ station.established_date|default:"—" }}</dd>
+    </dl>
+  </div>
+  {% if recent_readings %}
+  <div class="info-card">
+    <h4>Latest Reading</h4>
+    {% with r=recent_readings.0 %}
+    <dl>
+      <dt>Generation</dt><dd>{{ r.total_generation_kw|floatformat:1 }} kW</dd>
+      <dt>Load</dt><dd>{{ r.total_load_kw|floatformat:1 }} kW</dd>
+      <dt>Battery SOC</dt><dd>{{ r.battery_soc_pct|floatformat:0 }}%</dd>
+      <dt>Temperature</dt><dd>{% if r.ambient_temp_c %}{{ r.ambient_temp_c|floatformat:1 }}°C{% else %}—{% endif %}</dd>
+    </dl>
+    {% endwith %}
+  </div>
+  {% endif %}
+</div>
+
+<!-- Live Chart placeholder -->
+<section class="section">
+  <h2 class="section-title">24-Hour Energy Chart</h2>
+  <div class="chart-container">
+    <canvas id="energyChart"></canvas>
+  </div>
+</section>
+
+<!-- Recent Readings Table -->
+<section class="section">
+  <h2 class="section-title">Recent Readings</h2>
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr><th>Time</th><th>Solar (kW)</th><th>Wind (kW)</th><th>Diesel (kW)</th><th>Load (kW)</th><th>SOC %</th><th>Temp °C</th></tr>
+      </thead>
+      <tbody>
+        {% for r in recent_readings %}
+        <tr>
+          <td>{{ r.timestamp|date:"M d H:i" }}</td>
+          <td>{{ r.solar_output_kw|floatformat:1 }}</td>
+          <td>{{ r.wind_output_kw|floatformat:1 }}</td>
+          <td>{{ r.diesel_output_kw|floatformat:1 }}</td>
+          <td>{{ r.total_load_kw|floatformat:1 }}</td>
+          <td>{{ r.battery_soc_pct|floatformat:0 }}</td>
+          <td>{{ r.ambient_temp_c|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="empty-cell">No readings yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+fetch("{% url 'stations:readings_api' station.code %}")
+  .then(r => r.json())
+  .then(data => {
+    const labels = data.readings.map(r => r.ts.slice(11,16));
+    const solar = data.readings.map(r => r.solar);
+    const wind = data.readings.map(r => r.wind);
+    const load = data.readings.map(r => r.load);
+    new Chart(document.getElementById('energyChart'), {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          {label:'Solar (kW)', data:solar, borderColor:'#f59e0b', backgroundColor:'rgba(245,158,11,0.1)', fill:true, tension:0.3},
+          {label:'Wind (kW)', data:wind, borderColor:'#06b6d4', backgroundColor:'rgba(6,182,212,0.1)', fill:true, tension:0.3},
+          {label:'Load (kW)', data:load, borderColor:'#ef4444', backgroundColor:'rgba(239,68,68,0.1)', fill:true, tension:0.3},
+        ]
+      },
+      options: {responsive:true, plugins:{legend:{position:'top'}}, scales:{y:{beginAtZero:true}}}
+    });
+  })
+  .catch(() => console.warn('No reading data yet.'));
+</script>
+{% endblock %}

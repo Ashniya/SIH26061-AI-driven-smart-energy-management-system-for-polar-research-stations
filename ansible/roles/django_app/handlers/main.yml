@@ -1,0 +1,10 @@
+---
+- name: Restart gunicorn
+  ansible.builtin.systemd:
+    name: polargrid
+    state: restarted
+
+- name: Reload gunicorn
+  ansible.builtin.systemd:
+    name: polargrid
+    state: reloaded
