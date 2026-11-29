@@ -1,0 +1,195 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <script>if(localStorage.getItem('polargrid-theme')!=='light')document.documentElement.classList.add('dark');</script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'accent': '#38BDF8',
+            'accent-deep': '#0369A1',
+            'on-accent': '#06131D',
+            'success': '#065F46',
+            'warning': '#92400E',
+            'error': '#B91C1C',
+            'light-surface': '#F1F7FB',
+            'light-surface-container': '#FFFFFF',
+            'light-surface-container-low': '#E4F0F8',
+            'light-on-surface': '#0B1520',
+            'light-on-surface-container-low': '#475E75',
+            'light-outline': '#C2D6E8',
+            'dark-surface': '#0A0C0E',
+            'dark-surface-container': '#121519',
+            'dark-surface-container-low': '#181C22',
+            'dark-on-surface': '#F1F5F9',
+            'dark-on-surface-container-low': '#94A3B8',
+            'dark-outline': '#2A3038',
+            'dark-outline-variant': '#1F242B',
+          },
+          fontFamily: {
+            'headline': ['"Alata"', 'sans-serif'],
+            'body': ['"Instrument Sans"', 'sans-serif'],
+            'mono': ['"Spline Sans Mono"', 'monospace'],
+            'label': ['"Instrument Sans"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="h-16 px-6 border-b border-light-outline dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="{% url 'energy:admin_dashboard' %}" class="flex items-center gap-2 text-light-on-surface dark:text-dark-on-surface hover:text-accent transition-colors">
+          <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+          <span class="font-mono text-xs uppercase">Admin Console</span>
+        </a>
+        <span class="text-zinc-400">/</span>
+        <h1 class="font-headline text-lg text-light-on-surface dark:text-dark-on-surface">User &amp; Station Management</h1>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a href="{% url 'accounts:create_user' %}" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-accent text-on-accent font-label text-xs uppercase tracking-wider font-semibold hover:bg-sky-300 transition-colors shadow">
+          <span class="material-symbols-outlined text-[16px]">person_add</span>
+          <span>Create New User</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-6 max-w-7xl mx-auto w-full space-y-6">
+      
+      <!-- Messages -->
+      {% if messages %}
+      <div class="space-y-2">
+        {% for msg in messages %}
+        <div class="p-3 rounded text-xs font-mono border {% if msg.tags == 'error' %}border-error/40 bg-error/10 text-error{% else %}border-accent/40 bg-accent/10 text-accent{% endif %} flex items-center gap-2">
+          <span class="material-symbols-outlined text-[16px]">{% if msg.tags == 'error' %}error{% else %}check_circle{% endif %}</span>
+          <span>{{ msg }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Overview Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="p-4 rounded-xl bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline-variant">
+          <span class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low uppercase block">Total Accounts</span>
+          <span class="font-headline text-3xl text-accent font-bold mt-1 block">{{ all_users.count }}</span>
+        </div>
+        <div class="p-4 rounded-xl bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline-variant">
+          <span class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low uppercase block">Monitored Stations</span>
+          <span class="font-headline text-3xl text-emerald-400 font-bold mt-1 block">{{ stations.count }}</span>
+          <span class="font-mono text-[11px] text-zinc-400">Maitri, Bharati, Himadri</span>
+        </div>
+        <div class="p-4 rounded-xl bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline-variant">
+          <span class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low uppercase block">Access Governance</span>
+          <span class="font-headline text-xl text-white font-bold mt-1 block">Role &amp; Station Bound</span>
+          <span class="font-mono text-[11px] text-zinc-400">Zero Unassigned Access</span>
+        </div>
+      </div>
+
+      <!-- Users Table -->
+      <div class="rounded-xl bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline-variant overflow-hidden shadow">
+        <div class="p-4 border-b border-light-outline dark:border-dark-outline-variant flex items-center justify-between">
+          <div>
+            <h2 class="font-headline text-base text-light-on-surface dark:text-dark-on-surface">Registered System Users</h2>
+            <p class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Station assignments, roles, and authorization status</p>
+          </div>
+          <a href="{% url 'accounts:create_user' %}" class="inline-flex items-center gap-1.5 text-xs font-mono text-accent hover:underline">
+            <span class="material-symbols-outlined text-[15px]">add</span> Add User
+          </a>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-light-surface-container-low dark:bg-dark-surface-container-low font-mono text-light-on-surface-container-low dark:text-dark-on-surface-container-low border-b border-light-outline dark:border-dark-outline-variant uppercase">
+              <tr>
+                <th class="py-3 px-4">User / Email</th>
+                <th class="py-3 px-4">Assigned Role</th>
+                <th class="py-3 px-4">Station Access</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline dark:divide-dark-outline-variant font-mono">
+              {% for u in all_users %}
+              <tr class="hover:bg-light-surface-container-low/50 dark:hover:bg-dark-surface-container-low/50 transition-colors">
+                <td class="py-3 px-4">
+                  <div class="font-label font-semibold text-sm text-light-on-surface dark:text-dark-on-surface">{{ u.get_full_name|default:u.username }}</div>
+                  <div class="text-zinc-400">{{ u.email }}</div>
+                </td>
+                <td class="py-3 px-4">
+                  {% if u.profile.role == 'administrator' %}
+                    <span class="px-2 py-0.5 rounded text-[11px] bg-purple-950 text-purple-300 border border-purple-500/40">Administrator</span>
+                  {% elif u.profile.role == 'station_operator' %}
+                    <span class="px-2 py-0.5 rounded text-[11px] bg-sky-950 text-accent border border-accent/40">Station Operator</span>
+                  {% else %}
+                    <span class="px-2 py-0.5 rounded text-[11px] bg-zinc-800 text-zinc-300 border border-zinc-600">Researcher (Read-only)</span>
+                  {% endif %}
+                </td>
+                <td class="py-3 px-4">
+                  {% if u.profile.role == 'administrator' or u.profile.role == 'viewer' %}
+                    <span class="text-emerald-400">All Stations (Maitri, Bharati, Himadri)</span>
+                  {% else %}
+                    {% if u.profile.station_affiliation %}
+                      <span class="px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-500/40 font-bold">
+                        {{ u.profile.station_affiliation }}
+                      </span>
+                    {% else %}
+                      <span class="text-red-400">Unassigned</span>
+                    {% endif %}
+                  {% endif %}
+                </td>
+                <td class="py-3 px-4">
+                  {% if u.profile.is_active_account and u.is_active %}
+                    <span class="inline-flex items-center gap-1 text-emerald-400">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Active
+                    </span>
+                  {% else %}
+                    <span class="inline-flex items-center gap-1 text-red-400">
+                      <span class="w-1.5 h-1.5 rounded-full bg-red-400"></span> Deactivated
+                    </span>
+                  {% endif %}
+                </td>
+                <td class="py-3 px-4 text-right space-x-2">
+                  <a href="{% url 'accounts:edit_user' u.id %}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline hover:border-accent text-light-on-surface dark:text-dark-on-surface transition-colors">
+                    <span class="material-symbols-outlined text-[14px]">edit</span>
+                    <span>Edit</span>
+                  </a>
+                  <form method="post" action="{% url 'accounts:toggle_user_active' u.id %}" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" class="inline-flex items-center gap-1 px-2.5 py-1 rounded border {% if u.profile.is_active_account %}border-red-500/40 text-red-400 hover:bg-red-500/10{% else %}border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10{% endif %} transition-colors">
+                      {% if u.profile.is_active_account %}Deactivate{% else %}Activate{% endif %}
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="5" class="py-8 text-center text-zinc-400">No registered users found.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</body>
+</html>

@@ -11,7 +11,7 @@ SECRET_KEY = os.environ.get(
 
 DEBUG = os.environ.get('DJANGO_ENV', 'development') != 'production'
 
-ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1,testserver,*').split(',')
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -115,6 +115,11 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LOGIN_URL = '/accounts/login/'
 LOGIN_REDIRECT_URL = '/energy/dashboard/'
 LOGOUT_REDIRECT_URL = '/accounts/login/'
+
+AUTHENTICATION_BACKENDS = [
+    'accounts.backends.EmailOrUsernameAuthBackend',
+    'django.contrib.auth.backends.ModelBackend',
+]
 
 # CSRF
 CSRF_TRUSTED_ORIGINS = os.environ.get(

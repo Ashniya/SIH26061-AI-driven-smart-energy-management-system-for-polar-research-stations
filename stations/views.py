@@ -21,6 +21,13 @@ def station_list(request):
 @login_required
 def station_detail(request, code):
     station = get_object_or_404(Station, code=code.upper())
+    profile = getattr(request.user, 'profile', None)
+    if profile and profile.role == 'station_operator' and not profile.can_access_station(station.code):
+        from django.contrib import messages
+        messages.error(request, f'Access denied: You are only authorized to view your assigned station ({profile.station_affiliation}).')
+        primary = profile.primary_station_code
+        return redirect('stations:detail', code=primary) if primary else redirect('stations:list')
+
     recent_readings = station.readings.select_related('station')[:24]
     context = {
         'station': station,

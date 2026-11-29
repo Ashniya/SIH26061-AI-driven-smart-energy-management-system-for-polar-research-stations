@@ -1,0 +1,584 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ page_title }}</title>
+  <script>if(localStorage.getItem('polargrid-theme')!=='light')document.documentElement.classList.add('dark');</script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+  <script>
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            accent: '#38BDF8',
+            'accent-deep': '#0369A1',
+            'on-accent': '#06131D',
+            success: '#065F46',
+            warning: '#92400E',
+            error: '#B91C1C',
+            'light-surface': '#F1F7FB',
+            'light-surface-container': '#FFFFFF',
+            'light-surface-container-low': '#E4F0F8',
+            'light-on-surface': '#0B1520',
+            'light-on-surface-container-low': '#475E75',
+            'light-outline': '#C2D6E8',
+            'light-outline-variant': '#D9E6F2',
+            'dark-surface': '#0A0C0E',
+            'dark-surface-container': '#121519',
+            'dark-surface-container-low': '#181C22',
+            'dark-on-surface': '#F1F5F9',
+            'dark-on-surface-container-low': '#94A3B8',
+            'dark-outline': '#2A3038',
+            'dark-outline-variant': '#1F242B',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '12px',
+            'gutter-lg': '16px',
+            'gutter-xl': '24px',
+          },
+          fontFamily: {
+            headline: ['Alata', 'sans-serif'],
+            body: ['Instrument Sans', 'sans-serif'],
+            title: ['Instrument Sans', 'sans-serif'],
+            label: ['Instrument Sans', 'sans-serif'],
+            mono: ['Spline Sans Mono', 'monospace'],
+          },
+        }
+      }
+    };
+  </script>
+</head>
+<body class="font-body bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface min-h-screen flex">
+
+<!-- SIDEBAR -->
+<aside id="sidebar" class="w-60 shrink-0 hidden lg:flex flex-col bg-light-surface-container dark:bg-dark-surface-container border-r border-light-outline dark:border-dark-outline sticky top-0 h-screen overflow-y-auto z-30">
+  <!-- Brand -->
+  <div class="px-5 py-5 border-b border-light-outline dark:border-dark-outline">
+    <div>
+      <div class="font-headline text-lg font-bold text-light-on-surface dark:text-dark-on-surface tracking-wider">POLARGRID</div>
+      <div class="font-mono text-[10px] text-light-on-surface-container-low dark:text-dark-on-surface-container-low tracking-widest uppercase">Operator Desk</div>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <nav class="flex-1 px-3 py-4 space-y-5">
+    <!-- Microgrid Control -->
+    <div>
+      <div class="px-2 mb-1 font-mono text-[10px] tracking-widest uppercase text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Microgrid Control</div>
+      <ul class="space-y-0.5">
+        <li>
+          <a href="/" class="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low text-light-on-surface-container-low dark:text-dark-on-surface-container-low font-label text-sm transition-colors">
+            <span class="material-symbols-outlined text-[18px] text-accent">public</span>
+            Public Portal
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'energy:operator_dashboard' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-accent/10 text-accent font-label text-sm font-semibold">
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings:'FILL' 1">bolt</span>
+            Operator Overview
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'stations:detail' active_station.code %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low text-light-on-surface-container-low dark:text-dark-on-surface-container-low font-label text-sm transition-colors">
+            <span class="material-symbols-outlined text-[18px]">location_on</span>
+            Station Details
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'stations:detail' active_station.code %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low text-light-on-surface-container-low dark:text-dark-on-surface-container-low font-label text-sm transition-colors">
+            <span class="material-symbols-outlined text-[18px]">monitoring</span>
+            Live Telemetry
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'forecasting:list' active_station.code %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low text-light-on-surface-container-low dark:text-dark-on-surface-container-low font-label text-sm transition-colors">
+            <span class="material-symbols-outlined text-[18px]">auto_graph</span>
+            24h Forecasts
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'energy:optimization_list' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low text-light-on-surface-container-low dark:text-dark-on-surface-container-low font-label text-sm transition-colors">
+            <span class="material-symbols-outlined text-[18px]">tune</span>
+            MILP Dispatch
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Resilience & Alerts -->
+    <div>
+      <div class="px-2 mb-1 font-mono text-[10px] tracking-widest uppercase text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Resilience & Alerts</div>
+      <ul class="space-y-0.5">
+        <li>
+          <a href="{% url 'stations:detail' active_station.code %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low text-light-on-surface-container-low dark:text-dark-on-surface-container-low font-label text-sm transition-colors">
+            <span class="material-symbols-outlined text-[18px]">ac_unit</span>
+            Weather & Wind
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'energy:optimization_list' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low text-light-on-surface-container-low dark:text-dark-on-surface-container-low font-label text-sm transition-colors">
+            <span class="material-symbols-outlined text-[18px]">warning</span>
+            Emergency & Fallback
+          </a>
+        </li>
+        <li>
+          <a href="/alerts/" class="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low text-light-on-surface-container-low dark:text-dark-on-surface-container-low font-label text-sm transition-colors">
+            <span class="material-symbols-outlined text-[18px]">notifications</span>
+            Incident Alerts
+            {% if active_alert_count > 0 %}
+            <span class="ml-auto bg-error text-white text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded-full">{{ active_alert_count }}</span>
+            {% endif %}
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Sign Out -->
+  <div class="p-3 border-t border-light-outline dark:border-dark-outline">
+    <form method="post" action="{% url 'accounts:logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low text-light-on-surface-container-low dark:text-dark-on-surface-container-low font-label text-sm transition-colors">
+        <span class="material-symbols-outlined text-[18px]">logout</span>
+        Sign Out
+      </button>
+    </form>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="flex-1 flex flex-col min-w-0">
+
+  <!-- HEADER -->
+  <header class="h-14 sticky top-0 z-20 flex items-center gap-3 px-4 bg-light-surface-container dark:bg-dark-surface-container border-b border-light-outline dark:border-dark-outline">
+    <!-- Mobile menu btn -->
+    <button id="mobile-menu-btn" class="lg:hidden p-1.5 rounded-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+      <span class="material-symbols-outlined text-[20px]">menu</span>
+    </button>
+
+    <!-- Station selector (restricted to assigned stations) -->
+    {% if can_switch_stations %}
+    <select id="station-select" class="font-mono text-xs bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline rounded-md px-2 py-1 text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-1 focus:ring-accent">
+      {% for s in stations %}
+      <option value="{{ s.code }}" {% if s.code == active_station.code %}selected{% endif %}>{{ s.name }} · {{ s.latitude }}°</option>
+      {% endfor %}
+    </select>
+    {% else %}
+    <div class="flex items-center gap-2 font-mono text-xs px-2.5 py-1 rounded bg-accent/10 border border-accent/30 text-accent font-semibold">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span>{{ active_station.name }} ({{ active_station.code }})</span>
+      <span class="text-[10px] text-zinc-400 font-normal">ASSIGNED OUTPOST</span>
+    </div>
+    {% endif %}
+
+    <!-- Timestamp badge -->
+    <span id="ts-badge" class="hidden sm:inline font-mono text-[10px] px-2 py-0.5 rounded border border-light-outline dark:border-dark-outline text-light-on-surface-container-low dark:text-dark-on-surface-container-low">
+      LIVE · <span id="ts-val">--:--:-- UTC</span>
+    </span>
+
+    <div class="flex-1"></div>
+
+    <!-- Theme toggle -->
+    <button id="theme-btn" class="p-1.5 rounded-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low" title="Toggle theme">
+      <span class="material-symbols-outlined text-[20px] dark:hidden">dark_mode</span>
+      <span class="material-symbols-outlined text-[20px] hidden dark:inline">light_mode</span>
+    </button>
+
+    <!-- Alerts bell -->
+    <a href="/alerts/" class="relative p-1.5 rounded-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+      <span class="material-symbols-outlined text-[20px]" style="{% if active_alert_count > 0 %}color:#ef4444{% endif %}">notifications</span>
+      {% if active_alert_count > 0 %}
+      <span class="absolute top-0.5 right-0.5 w-2 h-2 bg-error rounded-full"></span>
+      {% endif %}
+    </a>
+
+    <!-- User avatar -->
+    <div class="flex items-center gap-2 pl-2 border-l border-light-outline dark:border-dark-outline">
+      <div class="w-7 h-7 rounded-full bg-accent/20 flex items-center justify-center font-mono text-xs font-semibold text-accent">
+        {{ request.user.username|slice:":2"|upper }}
+      </div>
+      <div class="hidden sm:block">
+        <div class="font-label text-xs font-semibold text-light-on-surface dark:text-dark-on-surface leading-none">{{ request.user.get_full_name|default:request.user.username }}</div>
+        <div class="font-mono text-[10px] text-light-on-surface-container-low dark:text-dark-on-surface-container-low leading-none mt-0.5">
+          {{ request.user.profile.get_role_display|default:"Operator" }}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <main class="flex-1 p-5 space-y-5 overflow-auto">
+
+    <!-- Django messages -->
+    {% if messages %}
+    <div class="space-y-2">
+      {% for message in messages %}
+      <div class="px-4 py-3 rounded-lg font-label text-sm {% if message.tags == 'error' %}bg-error/10 border border-error/30 text-error{% else %}bg-success/10 border border-success/30 text-green-400{% endif %}">
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Page header -->
+    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+      <div>
+        <span class="font-mono text-[11px] tracking-widest uppercase text-accent">{{ active_station.code }} STATION · MICROGRID CONTROL</span>
+        <h1 class="font-headline text-2xl text-light-on-surface dark:text-dark-on-surface mt-0.5">Energy Operator Dashboard</h1>
+        <p class="font-body text-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low mt-1">{{ active_station.name }} · {{ active_station.get_region_display }} · {{ active_station.latitude }}°, {{ active_station.longitude }}°</p>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Solver pill -->
+        <span id="solver-pill" class="font-mono text-[10px] tracking-widest uppercase px-2.5 py-1 rounded border border-light-outline dark:border-dark-outline text-light-on-surface-container-low dark:text-dark-on-surface-container-low">
+          SOLVER: <span id="solver-status">READY</span>
+          <span class="ml-1 px-1.5 py-0.5 bg-warning/20 text-yellow-400 rounded text-[9px]">SIMULATED</span>
+        </span>
+
+        <!-- Run MILP button -->
+        <form method="post" action="{% url 'energy:trigger_optimization' active_station.code %}" id="milp-form" onsubmit="onMilpSubmit(event)">
+          {% csrf_token %}
+          <button type="submit" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent text-on-accent font-label text-sm font-semibold hover:bg-accent/90 transition-colors">
+            <span class="material-symbols-outlined text-[16px]" style="font-variation-settings:'FILL' 1">electric_bolt</span>
+            Run MILP
+          </button>
+        </form>
+
+        <!-- Fallback controller link -->
+        <a href="{% url 'energy:optimization_list' %}" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-light-outline dark:border-dark-outline text-light-on-surface-container-low dark:text-dark-on-surface-container-low font-label text-sm hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors">
+          <span class="material-symbols-outlined text-[16px]">settings_backup_restore</span>
+          Fallback Controller
+        </a>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+
+      <!-- Wind + Solar Gen -->
+      <div class="bg-light-surface-container dark:bg-dark-surface-container rounded-xl p-4 border border-light-outline dark:border-dark-outline">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-label text-xs font-semibold text-light-on-surface-container-low dark:text-dark-on-surface-container-low uppercase tracking-wide">Wind + Solar Gen</span>
+          <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-dark-outline/50 dark:bg-dark-outline text-light-on-surface-container-low dark:text-dark-on-surface-container-low">DEMO·SIM</span>
+        </div>
+        <div class="font-mono text-2xl font-semibold text-light-on-surface dark:text-dark-on-surface mb-1">
+          {% if latest_reading %}{{ latest_reading.wind_output_kw|floatformat:1 }} kW{% else %}--- kW{% endif %}
+        </div>
+        <div class="font-body text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">
+          {% if latest_reading %}Wind {{ latest_reading.wind_output_kw|floatformat:1 }} kW · Solar {{ latest_reading.solar_output_kw|floatformat:1 }} kW{% else %}Wind --- kW · Solar --- kW{% endif %}
+        </div>
+        <div class="mt-3 flex items-center gap-1">
+          <span class="material-symbols-outlined text-[14px] text-accent" style="font-variation-settings:'FILL' 1">air</span>
+          <span class="font-mono text-[10px] text-accent">RENEWABLE</span>
+        </div>
+      </div>
+
+      <!-- BESS SoC -->
+      <div class="bg-light-surface-container dark:bg-dark-surface-container rounded-xl p-4 border border-light-outline dark:border-dark-outline">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-label text-xs font-semibold text-light-on-surface-container-low dark:text-dark-on-surface-container-low uppercase tracking-wide">BESS SoC</span>
+          <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-green-900/30 text-green-400">CHARGING</span>
+        </div>
+        <div class="font-mono text-2xl font-semibold text-light-on-surface dark:text-dark-on-surface mb-1">
+          {% if latest_reading %}{{ latest_reading.battery_soc_pct|floatformat:1 }}%{% else %}---%{% endif %}
+          <span class="text-sm font-normal text-light-on-surface-container-low dark:text-dark-on-surface-container-low">/ 100%</span>
+        </div>
+        {% if latest_reading %}
+        <div class="w-full h-1.5 bg-dark-outline/30 dark:bg-dark-outline rounded-full mb-2">
+          <div class="h-full bg-accent rounded-full" style="width: {{ latest_reading.battery_soc_pct|floatformat:0 }}%"></div>
+        </div>
+        {% endif %}
+        <div class="font-body text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">
+          Pack Temp: {% if latest_reading %}{{ latest_reading.ambient_temp_c|floatformat:1 }}°C{% else %}---{% endif %}
+        </div>
+      </div>
+
+      <!-- Diesel Gen -->
+      <div class="bg-light-surface-container dark:bg-dark-surface-container rounded-xl p-4 border border-light-outline dark:border-dark-outline">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-label text-xs font-semibold text-light-on-surface-container-low dark:text-dark-on-surface-container-low uppercase tracking-wide">Diesel Gen (DG-1)</span>
+          <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-dark-outline/50 dark:bg-dark-outline text-light-on-surface-container-low dark:text-dark-on-surface-container-low">STANDBY</span>
+        </div>
+        <div class="font-mono text-2xl font-semibold text-light-on-surface dark:text-dark-on-surface mb-1">
+          {% if latest_reading %}{{ latest_reading.diesel_output_kw|floatformat:1 }} kW{% else %}--- kW{% endif %}
+        </div>
+        <div class="font-body text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Runtime: — · Fuel: —</div>
+        <div class="mt-3 flex items-center gap-1">
+          <span class="material-symbols-outlined text-[14px] text-yellow-500" style="font-variation-settings:'FILL' 1">local_gas_station</span>
+          <span class="font-mono text-[10px] text-yellow-500">DIESEL BACKUP</span>
+        </div>
+      </div>
+
+      <!-- Station Load -->
+      <div class="bg-light-surface-container dark:bg-dark-surface-container rounded-xl p-4 border border-light-outline dark:border-dark-outline">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-label text-xs font-semibold text-light-on-surface-container-low dark:text-dark-on-surface-container-low uppercase tracking-wide">Station Load</span>
+          <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-accent/20 text-accent">RESERVE 22%</span>
+        </div>
+        <div class="font-mono text-2xl font-semibold text-light-on-surface dark:text-dark-on-surface mb-1">
+          {% if latest_reading %}{{ latest_reading.total_load_kw|floatformat:1 }} kW{% else %}--- kW{% endif %}
+        </div>
+        <div class="font-body text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">
+          Critical: {% if latest_reading %}{{ latest_reading.critical_load_kw|floatformat:0 }} kW{% else %}--- kW{% endif %}
+        </div>
+        <div class="mt-3 flex items-center gap-1">
+          <span class="material-symbols-outlined text-[14px] text-light-on-surface-container-low dark:text-dark-on-surface-container-low">power</span>
+          <span class="font-mono text-[10px] text-light-on-surface-container-low dark:text-dark-on-surface-container-low">TOTAL DEMAND</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 24h Forecast + Weather -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+
+      <!-- Chart -->
+      <div class="xl:col-span-8 bg-light-surface-container dark:bg-dark-surface-container rounded-xl p-4 border border-light-outline dark:border-dark-outline">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <div class="font-label text-sm font-semibold text-light-on-surface dark:text-dark-on-surface">24-Hour Forecast</div>
+            <div class="font-mono text-[10px] text-light-on-surface-container-low dark:text-dark-on-surface-container-low">ESTIMATED · AI ENSEMBLE</div>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] font-mono">
+            <span class="flex items-center gap-1"><span class="inline-block w-3 h-0.5 bg-accent"></span>Wind</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-3 h-0.5 bg-yellow-400"></span>Solar</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-3 h-0.5 bg-slate-400"></span>Demand</span>
+          </div>
+        </div>
+        <svg viewBox="0 0 600 200" class="w-full" xmlns="http://www.w3.org/2000/svg">
+          <!-- Grid lines -->
+          <line x1="0" y1="50" x2="600" y2="50" stroke="#2A3038" stroke-width="0.5"/>
+          <line x1="0" y1="100" x2="600" y2="100" stroke="#2A3038" stroke-width="0.5"/>
+          <line x1="0" y1="150" x2="600" y2="150" stroke="#2A3038" stroke-width="0.5"/>
+          <text x="4" y="48" fill="#94A3B8" font-size="9" font-family="Spline Sans Mono">100kW</text>
+          <text x="4" y="98" fill="#94A3B8" font-size="9" font-family="Spline Sans Mono">50kW</text>
+          <text x="4" y="148" fill="#94A3B8" font-size="9" font-family="Spline Sans Mono">25kW</text>
+          <!-- SIMULATED wind line -->
+          <polyline points="0,120 25,110 50,90 75,70 100,60 125,65 150,80 175,75 200,70 225,85 250,90 275,100 300,95 325,80 350,70 375,65 400,75 425,85 450,90 475,80 500,70 525,75 550,85 575,90 600,95" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linejoin="round"/>
+          <!-- SIMULATED solar line -->
+          <polyline points="0,195 25,195 50,190 75,170 100,140 125,110 150,90 175,80 200,75 225,80 250,100 275,130 300,160 325,180 350,190 375,195 400,195 425,195 450,195 475,195 500,195 525,195 550,195 575,195 600,195" fill="none" stroke="#FBBF24" stroke-width="2" stroke-linejoin="round"/>
+          <!-- SIMULATED demand line -->
+          <polyline points="0,110 25,112 50,115 75,113 100,108 125,105 150,107 175,110 200,112 225,108 250,105 275,107 300,110 325,112 350,110 375,107 400,105 425,107 450,110 475,113 500,112 525,110 550,108 575,110 600,112" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4,2" stroke-linejoin="round"/>
+          <!-- Hour labels -->
+          <text x="0" y="195" fill="#94A3B8" font-size="8" font-family="Spline Sans Mono">00:00</text>
+          <text x="140" y="195" fill="#94A3B8" font-size="8" font-family="Spline Sans Mono">06:00</text>
+          <text x="280" y="195" fill="#94A3B8" font-size="8" font-family="Spline Sans Mono">12:00</text>
+          <text x="420" y="195" fill="#94A3B8" font-size="8" font-family="Spline Sans Mono">18:00</text>
+          <text x="560" y="195" fill="#94A3B8" font-size="8" font-family="Spline Sans Mono">24:00</text>
+        </svg>
+      </div>
+
+      <!-- Weather Panel -->
+      <div class="xl:col-span-4 bg-light-surface-container dark:bg-dark-surface-container rounded-xl p-4 border border-light-outline dark:border-dark-outline flex flex-col gap-4">
+        <div>
+          <div class="font-label text-sm font-semibold text-light-on-surface dark:text-dark-on-surface mb-1">Station Weather</div>
+          <div class="font-mono text-[10px] text-light-on-surface-container-low dark:text-dark-on-surface-container-low mb-3">OBSERVED · AWS</div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="flex items-center gap-1 font-body text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low"><span class="material-symbols-outlined text-[14px]">thermostat</span>Ambient Temp</span>
+              <span class="font-mono text-sm font-semibold text-light-on-surface dark:text-dark-on-surface">{% if latest_reading %}{{ latest_reading.ambient_temp_c|floatformat:1 }}°C{% else %}---{% endif %}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="flex items-center gap-1 font-body text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low"><span class="material-symbols-outlined text-[14px]">air</span>Wind Speed</span>
+              <span class="font-mono text-sm font-semibold text-light-on-surface dark:text-dark-on-surface">{% if latest_reading %}{{ latest_reading.wind_speed_ms|floatformat:1 }} m/s{% else %}--- m/s{% endif %}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="flex items-center gap-1 font-body text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low"><span class="material-symbols-outlined text-[14px]">wb_sunny</span>Solar Irr.</span>
+              <span class="font-mono text-sm font-semibold text-light-on-surface dark:text-dark-on-surface">{% if latest_reading %}{{ latest_reading.solar_irradiance_wm2|floatformat:0 }} W/m²{% else %}--- W/m²{% endif %}</span>
+            </div>
+          </div>
+        </div>
+        <div class="border-t border-light-outline dark:border-dark-outline pt-3 space-y-2">
+          <div class="font-mono text-[10px] text-light-on-surface-container-low dark:text-dark-on-surface-container-low mb-1 uppercase tracking-wide">Scenario Triggers · SIM</div>
+          <a href="/energy/optimizations/" class="flex items-center gap-2 px-3 py-2 rounded-lg border border-light-outline dark:border-dark-outline hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low font-label text-xs transition-colors">
+            <span class="material-symbols-outlined text-[16px] text-accent">ac_unit</span>
+            Blizzard Mode
+          </a>
+          <a href="/energy/optimizations/" class="flex items-center gap-2 px-3 py-2 rounded-lg border border-light-outline dark:border-dark-outline hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low font-label text-xs transition-colors">
+            <span class="material-symbols-outlined text-[16px] text-dark-on-surface-container-low">dark_mode</span>
+            Polar Night
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- MILP Dispatch Table -->
+    <div class="bg-light-surface-container dark:bg-dark-surface-container rounded-xl border border-light-outline dark:border-dark-outline overflow-hidden">
+      <div class="px-5 py-3 border-b border-light-outline dark:border-dark-outline flex items-center justify-between">
+        <div>
+          <span class="font-label text-sm font-semibold text-light-on-surface dark:text-dark-on-surface">MILP Dispatch & Flexible Load Schedule</span>
+          <span class="ml-2 font-mono text-[9px] px-1.5 py-0.5 rounded bg-warning/20 text-yellow-400">ESTIMATED</span>
+        </div>
+        {% if recent_runs %}
+        <span class="font-mono text-[10px] text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Last run: #{{ recent_runs.0.pk }} · {{ recent_runs.0.started_at|date:"M d H:i" }}</span>
+        {% endif %}
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-light-outline dark:border-dark-outline">
+              <th class="px-5 py-2.5 text-left font-mono text-[10px] uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Window (UTC)</th>
+              <th class="px-5 py-2.5 text-left font-mono text-[10px] uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Battery Action</th>
+              <th class="px-5 py-2.5 text-left font-mono text-[10px] uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Diesel Dispatch</th>
+              <th class="px-5 py-2.5 text-left font-mono text-[10px] uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Flexible Loads</th>
+              <th class="px-5 py-2.5 text-left font-mono text-[10px] uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Reserve</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-light-outline dark:divide-dark-outline">
+            {% if recent_runs %}
+            <tr class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+              <td class="px-5 py-3 font-mono text-xs text-light-on-surface dark:text-dark-on-surface">{{ recent_runs.0.started_at|date:"H:i" }}–{{ recent_runs.0.finished_at|date:"H:i"|default:"—" }}</td>
+              <td class="px-5 py-3 font-mono text-xs">
+                {% if latest_reading and latest_reading.battery_power_kw > 0 %}
+                <span class="text-green-400">+{{ latest_reading.battery_power_kw|floatformat:1 }} kW CHARGE</span>
+                {% elif latest_reading %}
+                <span class="text-accent">{{ latest_reading.battery_power_kw|floatformat:1 }} kW DISCHARGE</span>
+                {% else %}
+                <span class="text-light-on-surface-container-low dark:text-dark-on-surface-container-low">— IDLE</span>
+                {% endif %}
+              </td>
+              <td class="px-5 py-3 font-mono text-xs text-light-on-surface dark:text-dark-on-surface">{% if latest_reading %}{{ latest_reading.diesel_output_kw|floatformat:1 }} kW{% else %}—{% endif %}</td>
+              <td class="px-5 py-3 font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">DEFERRED <span class="font-mono text-[9px] ml-1 px-1 py-0.5 rounded bg-dark-outline/40 text-dark-on-surface-container-low">SIM</span></td>
+              <td class="px-5 py-3 font-mono text-xs text-light-on-surface dark:text-dark-on-surface">22%</td>
+            </tr>
+            {% endif %}
+            <!-- Simulated rows -->
+            <tr class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low opacity-70">
+              <td class="px-5 py-3 font-mono text-xs text-light-on-surface dark:text-dark-on-surface">06:00–10:00</td>
+              <td class="px-5 py-3 font-mono text-xs text-green-400">+18.4 kW CHARGE</td>
+              <td class="px-5 py-3 font-mono text-xs text-light-on-surface dark:text-dark-on-surface">0.0 kW</td>
+              <td class="px-5 py-3 font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">WATER HEAT <span class="font-mono text-[9px] ml-1 px-1 py-0.5 rounded bg-dark-outline/40 text-dark-on-surface-container-low">SIM</span></td>
+              <td class="px-5 py-3 font-mono text-xs text-light-on-surface dark:text-dark-on-surface">28%</td>
+            </tr>
+            <tr class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low opacity-70">
+              <td class="px-5 py-3 font-mono text-xs text-light-on-surface dark:text-dark-on-surface">18:00–22:00</td>
+              <td class="px-5 py-3 font-mono text-xs text-accent">-12.1 kW DISCHARGE</td>
+              <td class="px-5 py-3 font-mono text-xs text-light-on-surface dark:text-dark-on-surface">8.5 kW</td>
+              <td class="px-5 py-3 font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">LAB FLEX <span class="font-mono text-[9px] ml-1 px-1 py-0.5 rounded bg-dark-outline/40 text-dark-on-surface-container-low">SIM</span></td>
+              <td class="px-5 py-3 font-mono text-xs text-light-on-surface dark:text-dark-on-surface">18%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Active Alerts -->
+    {% if active_alerts %}
+    <div class="bg-light-surface-container dark:bg-dark-surface-container rounded-xl border border-light-outline dark:border-dark-outline overflow-hidden">
+      <div class="px-5 py-3 border-b border-light-outline dark:border-dark-outline flex items-center gap-2">
+        <span class="material-symbols-outlined text-[16px] text-error">warning</span>
+        <span class="font-label text-sm font-semibold text-light-on-surface dark:text-dark-on-surface">Active Alerts</span>
+        <span class="ml-1 font-mono text-[10px] px-1.5 py-0.5 rounded-full bg-error/20 text-red-400">{{ active_alerts|length }}</span>
+      </div>
+      <div class="p-4 space-y-3">
+        {% for alert in active_alerts %}
+        <div class="flex items-start justify-between gap-4 p-3 rounded-lg border {% if alert.severity == 'critical' or alert.severity == 'emergency' %}border-error/40 bg-error/5{% elif alert.severity == 'warning' %}border-yellow-500/40 bg-yellow-500/5{% else %}border-light-outline dark:border-dark-outline{% endif %}">
+          <div class="flex items-start gap-3">
+            <span class="font-mono text-[10px] px-2 py-0.5 rounded mt-0.5 {% if alert.severity == 'critical' or alert.severity == 'emergency' %}bg-error/20 text-red-400{% elif alert.severity == 'warning' %}bg-yellow-500/20 text-yellow-400{% else %}bg-accent/20 text-accent{% endif %}">
+              {{ alert.severity|upper }}
+            </span>
+            <div>
+              <div class="font-mono text-[10px] text-light-on-surface-container-low dark:text-dark-on-surface-container-low mb-0.5">{{ alert.station.code }} · {{ alert.raised_at|date:"M d H:i" }}</div>
+              <div class="font-label text-sm font-semibold text-light-on-surface dark:text-dark-on-surface">{{ alert.title }}</div>
+              <div class="font-body text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low mt-0.5">{{ alert.message }}</div>
+            </div>
+          </div>
+          <form method="post" action="{% url 'alerts:resolve' alert.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="shrink-0 px-3 py-1 rounded-lg border border-light-outline dark:border-dark-outline hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low font-label text-xs font-semibold transition-colors">
+              Resolve
+            </button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+  </main>
+</div>
+
+<!-- Mobile sidebar overlay -->
+<div id="sidebar-overlay" class="fixed inset-0 z-20 bg-black/50 hidden lg:hidden" onclick="closeSidebar()"></div>
+<div id="mobile-sidebar" class="fixed inset-y-0 left-0 z-30 w-60 transform -translate-x-full transition-transform duration-200 bg-light-surface-container dark:bg-dark-surface-container border-r border-light-outline dark:border-dark-outline lg:hidden overflow-y-auto">
+  <!-- Same sidebar content for mobile -->
+  <div class="px-5 py-5 border-b border-light-outline dark:border-dark-outline">
+    <div class="flex items-center gap-2">
+      <span class="material-symbols-outlined text-accent text-2xl" style="font-variation-settings:'FILL' 1">electric_bolt</span>
+      <div>
+        <div class="font-headline text-base">POLARGRID</div>
+        <div class="font-mono text-[10px] text-light-on-surface-container-low dark:text-dark-on-surface-container-low tracking-widest uppercase">Operator Desk</div>
+      </div>
+    </div>
+  </div>
+  <nav class="px-3 py-4">
+    <a href="{% url 'energy:operator_dashboard' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-accent/10 text-accent font-label text-sm font-semibold mb-1">
+      <span class="material-symbols-outlined text-[18px]" style="font-variation-settings:'FILL' 1">bolt</span>
+      Operator Overview
+    </a>
+    <a href="/alerts/" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-light-on-surface-container-low dark:text-dark-on-surface-container-low font-label text-sm">
+      <span class="material-symbols-outlined text-[18px]">notifications</span>
+      Alerts
+    </a>
+  </nav>
+</div>
+
+<script>
+  // Theme toggle
+  document.getElementById('theme-btn').addEventListener('click', function() {
+    const html = document.documentElement;
+    if (html.classList.contains('dark')) {
+      html.classList.remove('dark');
+      localStorage.setItem('polargrid-theme', 'light');
+    } else {
+      html.classList.add('dark');
+      localStorage.setItem('polargrid-theme', 'dark');
+    }
+  });
+
+  // Station selector
+  document.getElementById('station-select').addEventListener('change', function() {
+    window.location.href = '?station=' + this.value;
+  });
+
+  // Mobile sidebar
+  document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+    document.getElementById('mobile-sidebar').classList.toggle('-translate-x-full');
+    document.getElementById('sidebar-overlay').classList.toggle('hidden');
+  });
+  function closeSidebar() {
+    document.getElementById('mobile-sidebar').classList.add('-translate-x-full');
+    document.getElementById('sidebar-overlay').classList.add('hidden');
+  }
+
+  // MILP button animation
+  function onMilpSubmit(event) {
+    document.getElementById('solver-status').textContent = 'RUNNING...';
+    setTimeout(function() {
+      document.getElementById('solver-status').textContent = 'READY';
+    }, 5000);
+  }
+
+  // Live timestamp
+  function updateTimestamp() {
+    const now = new Date();
+    const hh = String(now.getUTCHours()).padStart(2,'0');
+    const mm = String(now.getUTCMinutes()).padStart(2,'0');
+    const ss = String(now.getUTCSeconds()).padStart(2,'0');
+    const el = document.getElementById('ts-val');
+    if (el) el.textContent = hh + ':' + mm + ':' + ss + ' UTC';
+  }
+  updateTimestamp();
+  setInterval(updateTimestamp, 1000);
+</script>
+</body>
+</html>

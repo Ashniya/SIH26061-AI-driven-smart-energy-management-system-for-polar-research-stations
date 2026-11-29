@@ -1,0 +1,407 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ page_title|default:"POLARGRID" }} — AI Energy Management{% endblock %}</title>
+  <meta name="description" content="POLARGRID: AI-Driven Smart Energy Management System for Polar Research Stations — SIH26061, Ministry of Earth Sciences">
+
+  <!-- Anti-FOUC: apply saved theme before paint -->
+  <script>
+    (function(){
+      var t = localStorage.getItem('polargrid-theme');
+      if(t === 'light') { document.documentElement.classList.remove('dark'); }
+      else { document.documentElement.classList.add('dark'); }
+    })();
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            headline: ['Alata', 'sans-serif'],
+            body: ['Instrument Sans', 'sans-serif'],
+            mono: ['Spline Sans Mono', 'monospace'],
+          },
+          colors: {
+            /* Dark surface tokens */
+            'ds': '#0A0C0E',
+            'dsc': '#121519',
+            'dscl': '#181C22',
+            'dos': '#F1F5F9',
+            'doscl': '#94A3B8',
+            'do': '#2A3038',
+            'dov': '#1F242B',
+            /* Light surface tokens */
+            'ls': '#F1F7FB',
+            'lsc': '#FFFFFF',
+            'lscl': '#E4F0F8',
+            'los': '#0B1520',
+            'loscl': '#475E75',
+            'lo': '#C2D6E8',
+            'lov': '#D9E6F2',
+            /* Accent */
+            'accent': '#38BDF8',
+            'accent-deep': '#0369A1',
+            /* Status */
+            'success': '#065F46',
+            'warning': '#92400E',
+            'error': '#B91C1C',
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root { font-size: 14px; }
+    .font-headline { font-family: 'Alata', sans-serif; }
+    .font-body { font-family: 'Instrument Sans', sans-serif; }
+    .font-mono { font-family: 'Spline Sans Mono', monospace; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20; vertical-align: middle; }
+
+    /* Typography scale */
+    .label-sm  { font-size: 11px; font-weight: 600; }
+    .label-lg  { font-size: 13px; font-weight: 600; }
+    .body-sm   { font-size: 12px; }
+    .body-md   { font-size: 14px; }
+    .title-md  { font-size: 15px; font-weight: 600; }
+    .headline-lg { font-size: 24px; font-family: 'Alata', sans-serif; }
+    .mono-sm   { font-size: 11px; font-family: 'Spline Sans Mono', monospace; }
+    .mono-md   { font-size: 13px; font-family: 'Spline Sans Mono', monospace; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    .dark ::-webkit-scrollbar-thumb { background: #2A3038; border-radius: 2px; }
+    ::-webkit-scrollbar-thumb { background: #C2D6E8; border-radius: 2px; }
+
+    /* Sidebar nav active state */
+    .nav-item.active { background: rgba(56,189,248,.12); color: #38BDF8 !important; }
+    .nav-item.active .material-symbols-outlined { color: #38BDF8; }
+  </style>
+
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body class="font-body bg-ls text-los dark:bg-ds dark:text-dos min-h-screen flex" id="pg-body">
+
+<!-- ═══════════════════════════════════════════════════════
+     SIDEBAR
+═══════════════════════════════════════════════════════ -->
+<aside id="pg-sidebar"
+  class="fixed inset-y-0 left-0 z-30 w-60 flex flex-col bg-lsc border-r border-lo dark:bg-dsc dark:border-do
+         transition-transform duration-200 ease-in-out -translate-x-full md:translate-x-0">
+
+  <!-- Logo Block -->
+  <div class="flex items-center gap-2 px-4 py-4 border-b border-lo dark:border-do flex-shrink-0">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="14,2 26,8 26,20 14,26 2,20 2,8" fill="none" stroke="#38BDF8" stroke-width="1.5"/>
+      <polygon points="14,7 21,11 21,19 14,23 7,19 7,11" fill="#38BDF8" fill-opacity="0.15" stroke="#38BDF8" stroke-width="1"/>
+      <circle cx="14" cy="15" r="2.5" fill="#38BDF8"/>
+    </svg>
+    <div class="flex flex-col leading-tight">
+      <span class="font-headline text-sm text-accent tracking-widest">POLAR<strong>GRID</strong></span>
+      <span class="mono-sm text-doscl dark:text-doscl text-loscl">SIH26061 · MoES</span>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="flex-1 overflow-y-auto py-3 px-2 space-y-1" id="sidebar-nav">
+    {% if user.is_authenticated %}
+
+      {% if user.is_superuser or user.profile.role == 'administrator' %}
+      <!-- Fleet Command Section -->
+      <div class="px-2 pt-2 pb-1">
+        <span class="label-sm text-doscl dark:text-doscl text-loscl uppercase tracking-wider">Fleet Command</span>
+      </div>
+      <a href="{% url 'energy:admin_dashboard' %}"
+         class="nav-item flex items-center gap-2 px-3 py-2 rounded-lg text-los dark:text-dos hover:bg-lscl dark:hover:bg-dscl body-md transition-colors {% block nav_admin_dash %}{% endblock %}">
+        <span class="material-symbols-outlined text-[18px]">dashboard</span> Global Fleet
+      </a>
+      <a href="{% url 'energy:dashboard' %}"
+         class="nav-item flex items-center gap-2 px-3 py-2 rounded-lg text-los dark:text-dos hover:bg-lscl dark:hover:bg-dscl body-md transition-colors {% block nav_dashboard %}{% endblock %}">
+        <span class="material-symbols-outlined text-[18px]">electric_bolt</span> Energy Dashboard
+      </a>
+      <a href="{% url 'stations:list' %}"
+         class="nav-item flex items-center gap-2 px-3 py-2 rounded-lg text-los dark:text-dos hover:bg-lscl dark:hover:bg-dscl body-md transition-colors {% block nav_stations %}{% endblock %}">
+        <span class="material-symbols-outlined text-[18px]">cell_tower</span> All Stations
+      </a>
+
+      <!-- Administration Section -->
+      <div class="px-2 pt-3 pb-1">
+        <span class="label-sm text-doscl dark:text-doscl text-loscl uppercase tracking-wider">Administration</span>
+      </div>
+      <a href="{% url 'energy:optimization_list' %}"
+         class="nav-item flex items-center gap-2 px-3 py-2 rounded-lg text-los dark:text-dos hover:bg-lscl dark:hover:bg-dscl body-md transition-colors {% block nav_opt %}{% endblock %}">
+        <span class="material-symbols-outlined text-[18px]">tune</span> Optimizer Runs
+      </a>
+      <a href="{% url 'alerts:list' %}"
+         class="nav-item flex items-center gap-2 px-3 py-2 rounded-lg text-los dark:text-dos hover:bg-lscl dark:hover:bg-dscl body-md transition-colors {% block nav_alerts %}{% endblock %}">
+        <span class="material-symbols-outlined text-[18px]">notifications_active</span> Alerts
+        {% if active_alert_count > 0 %}
+          <span class="ml-auto label-sm px-1.5 py-0.5 rounded {% if critical_alert_count > 0 %}bg-error{% else %}bg-warning{% endif %} text-white">{{ active_alert_count }}</span>
+        {% endif %}
+      </a>
+      <a href="/admin/auth/user/"
+         class="nav-item flex items-center gap-2 px-3 py-2 rounded-lg text-los dark:text-dos hover:bg-lscl dark:hover:bg-dscl body-md transition-colors">
+        <span class="material-symbols-outlined text-[18px]">manage_accounts</span> Manage Roles
+      </a>
+
+      <!-- DevOps Section -->
+      <div class="px-2 pt-3 pb-1">
+        <span class="label-sm text-doscl dark:text-doscl text-loscl uppercase tracking-wider">DevOps</span>
+      </div>
+      <a href="/health/"
+         class="nav-item flex items-center gap-2 px-3 py-2 rounded-lg text-los dark:text-dos hover:bg-lscl dark:hover:bg-dscl body-md transition-colors">
+        <span class="material-symbols-outlined text-[18px]">monitor_heart</span> Health Check
+      </a>
+      <a href="/admin/"
+         class="nav-item flex items-center gap-2 px-3 py-2 rounded-lg text-los dark:text-dos hover:bg-lscl dark:hover:bg-dscl body-md transition-colors">
+        <span class="material-symbols-outlined text-[18px]">settings</span> Django Admin
+      </a>
+
+      {% elif user.profile.role == 'station_operator' %}
+      <!-- Microgrid Control Section -->
+      <div class="px-2 pt-2 pb-1">
+        <span class="label-sm text-doscl dark:text-doscl text-loscl uppercase tracking-wider">Microgrid Control</span>
+      </div>
+      <a href="{% url 'energy:dashboard' %}"
+         class="nav-item flex items-center gap-2 px-3 py-2 rounded-lg text-los dark:text-dos hover:bg-lscl dark:hover:bg-dscl body-md transition-colors {% block nav_dashboard_op %}{% endblock %}">
+        <span class="material-symbols-outlined text-[18px]">electric_bolt</span> Energy Dashboard
+      </a>
+      <a href="{% url 'stations:list' %}"
+         class="nav-item flex items-center gap-2 px-3 py-2 rounded-lg text-los dark:text-dos hover:bg-lscl dark:hover:bg-dscl body-md transition-colors {% block nav_stations_op %}{% endblock %}">
+        <span class="material-symbols-outlined text-[18px]">cell_tower</span> Stations
+      </a>
+      <a href="{% url 'energy:optimization_list' %}"
+         class="nav-item flex items-center gap-2 px-3 py-2 rounded-lg text-los dark:text-dos hover:bg-lscl dark:hover:bg-dscl body-md transition-colors {% block nav_opt_op %}{% endblock %}">
+        <span class="material-symbols-outlined text-[18px]">tune</span> Optimizer Runs
+      </a>
+
+      <!-- Resilience Section -->
+      <div class="px-2 pt-3 pb-1">
+        <span class="label-sm text-doscl dark:text-doscl text-loscl uppercase tracking-wider">Resilience</span>
+      </div>
+      <a href="{% url 'alerts:list' %}"
+         class="nav-item flex items-center gap-2 px-3 py-2 rounded-lg text-los dark:text-dos hover:bg-lscl dark:hover:bg-dscl body-md transition-colors {% block nav_alerts_op %}{% endblock %}">
+        <span class="material-symbols-outlined text-[18px]">notifications_active</span> Alerts
+        {% if active_alert_count > 0 %}
+          <span class="ml-auto label-sm px-1.5 py-0.5 rounded {% if critical_alert_count > 0 %}bg-error{% else %}bg-warning{% endif %} text-white">{{ active_alert_count }}</span>
+        {% endif %}
+      </a>
+
+      {% else %}
+      <!-- Research & Data Section -->
+      <div class="px-2 pt-2 pb-1">
+        <span class="label-sm text-doscl dark:text-doscl text-loscl uppercase tracking-wider">Research &amp; Data</span>
+      </div>
+      <a href="{% url 'energy:dashboard' %}"
+         class="nav-item flex items-center gap-2 px-3 py-2 rounded-lg text-los dark:text-dos hover:bg-lscl dark:hover:bg-dscl body-md transition-colors {% block nav_dashboard_v %}{% endblock %}">
+        <span class="material-symbols-outlined text-[18px]">electric_bolt</span> Overview
+      </a>
+      <a href="{% url 'stations:list' %}"
+         class="nav-item flex items-center gap-2 px-3 py-2 rounded-lg text-los dark:text-dos hover:bg-lscl dark:hover:bg-dscl body-md transition-colors {% block nav_stations_v %}{% endblock %}">
+        <span class="material-symbols-outlined text-[18px]">cell_tower</span> Stations
+      </a>
+      <a href="{% url 'alerts:list' %}"
+         class="nav-item flex items-center gap-2 px-3 py-2 rounded-lg text-los dark:text-dos hover:bg-lscl dark:hover:bg-dscl body-md transition-colors {% block nav_alerts_v %}{% endblock %}">
+        <span class="material-symbols-outlined text-[18px]">notifications_active</span> Alerts
+        {% if active_alert_count > 0 %}
+          <span class="ml-auto label-sm px-1.5 py-0.5 rounded {% if critical_alert_count > 0 %}bg-error{% else %}bg-warning{% endif %} text-white">{{ active_alert_count }}</span>
+        {% endif %}
+      </a>
+      {% endif %}
+
+      <!-- Page-specific nav slots -->
+      {% block sidebar_nav %}{% endblock %}
+
+    {% endif %}
+  </nav>
+
+  <!-- Sign Out at bottom -->
+  {% if user.is_authenticated %}
+  <div class="px-2 py-3 border-t border-lo dark:border-do flex-shrink-0">
+    <a href="{% url 'accounts:profile' %}"
+       class="flex items-center gap-2 px-3 py-2 rounded-lg text-los dark:text-dos hover:bg-lscl dark:hover:bg-dscl body-md transition-colors">
+      <span class="material-symbols-outlined text-[18px]">person</span> Profile
+    </a>
+    <a href="{% url 'accounts:logout' %}"
+       class="flex items-center gap-2 px-3 py-2 rounded-lg text-los dark:text-dos hover:bg-lscl dark:hover:bg-dscl body-md transition-colors">
+      <span class="material-symbols-outlined text-[18px]">logout</span> Sign Out
+    </a>
+  </div>
+  {% endif %}
+</aside>
+
+<!-- Sidebar Overlay (mobile) -->
+<div id="sidebar-overlay"
+     class="fixed inset-0 z-20 bg-black/50 hidden md:hidden"
+     onclick="closeSidebar()"></div>
+
+<!-- ═══════════════════════════════════════════════════════
+     MAIN WRAPPER (offset by sidebar on md+)
+═══════════════════════════════════════════════════════ -->
+<div class="flex-1 flex flex-col min-h-screen md:pl-60">
+
+  <!-- ── TOP HEADER BAR ── -->
+  <header class="sticky top-0 z-20 flex items-center gap-3 h-14 px-4
+                 bg-lsc/90 backdrop-blur border-b border-lo
+                 dark:bg-dsc/90 dark:border-do flex-shrink-0">
+
+    <!-- Mobile menu toggle -->
+    <button class="md:hidden p-1.5 rounded-lg hover:bg-lscl dark:hover:bg-dscl"
+            onclick="toggleSidebar()" aria-label="Open menu">
+      <span class="material-symbols-outlined text-[22px]">menu</span>
+    </button>
+
+    <!-- Page breadcrumb slot -->
+    <div class="flex items-center gap-2 flex-1 min-w-0">
+      <span class="text-accent font-headline text-sm tracking-widest hidden sm:inline">POLAR<strong>GRID</strong></span>
+      <span class="text-loscl dark:text-doscl hidden sm:inline">/</span>
+      <span class="title-md text-los dark:text-dos truncate">{% block page_heading %}{{ page_title|default:"Dashboard" }}{% endblock %}</span>
+    </div>
+
+    <!-- Station selector -->
+    {% if user.is_authenticated and stations %}
+    <div class="relative hidden sm:block">
+      <select onchange="if(this.value) window.location='/stations/'+this.value+'/';"
+              class="appearance-none mono-sm bg-lscl dark:bg-dscl border border-lo dark:border-do rounded-lg
+                     pl-3 pr-7 py-1.5 text-los dark:text-dos cursor-pointer focus:outline-none focus:ring-1 focus:ring-accent">
+        <option value="">Station ▾</option>
+        {% for st in stations %}
+          <option value="{{ st.code }}">{{ st.code }} — {{ st.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+
+    <!-- Data timestamp badge -->
+    <div class="hidden sm:flex items-center gap-1 mono-sm text-doscl dark:text-doscl text-loscl
+                bg-lscl dark:bg-dscl border border-lo dark:border-do rounded-lg px-2 py-1">
+      <span class="material-symbols-outlined text-[14px] text-accent">update</span>
+      <span id="pg-timestamp">{% now "H:i" %} UTC</span>
+    </div>
+
+    <!-- Theme toggle -->
+    <button onclick="toggleTheme()" id="theme-btn"
+            class="p-1.5 rounded-lg hover:bg-lscl dark:hover:bg-dscl transition-colors" aria-label="Toggle theme">
+      <span class="material-symbols-outlined text-[20px] dark:block hidden">light_mode</span>
+      <span class="material-symbols-outlined text-[20px] dark:hidden block">dark_mode</span>
+    </button>
+
+    <!-- Alert bell -->
+    <a href="{% url 'alerts:list' %}" class="relative p-1.5 rounded-lg hover:bg-lscl dark:hover:bg-dscl" aria-label="Alerts">
+      <span class="material-symbols-outlined text-[20px]">notifications</span>
+      {% if active_alert_count > 0 %}
+        <span class="absolute top-0.5 right-0.5 w-4 h-4 flex items-center justify-center rounded-full
+                     {% if critical_alert_count > 0 %}bg-error{% else %}bg-warning{% endif %} text-white"
+              style="font-size:9px; font-weight:700;">{{ active_alert_count }}</span>
+      {% endif %}
+    </a>
+
+    <!-- User avatar + name + role -->
+    {% if user.is_authenticated %}
+    <div class="flex items-center gap-2 pl-2 border-l border-lo dark:border-do">
+      <div class="w-7 h-7 rounded-full bg-accent-deep flex items-center justify-center text-white label-sm flex-shrink-0">
+        {{ user.username|first|upper }}
+      </div>
+      <div class="hidden sm:flex flex-col leading-tight">
+        <span class="label-lg text-los dark:text-dos truncate max-w-[100px]">{{ user.get_full_name|default:user.username }}</span>
+        <span class="mono-sm text-loscl dark:text-doscl">
+          {% if user.is_superuser %}superuser{% else %}{{ user.profile.role }}{% endif %}
+        </span>
+      </div>
+    </div>
+    {% endif %}
+  </header>
+
+  <!-- ── DJANGO MESSAGES ── -->
+  {% if messages %}
+  <div class="px-4 pt-3 space-y-2">
+    {% for msg in messages %}
+      <div class="flex items-center gap-2 px-4 py-2.5 rounded-lg body-sm
+        {% if msg.tags == 'error' or msg.tags == 'danger' %}bg-error/20 border border-error/40 text-red-200
+        {% elif msg.tags == 'warning' %}bg-warning/20 border border-warning/40 text-amber-200
+        {% elif msg.tags == 'success' %}bg-success/20 border border-success/40 text-green-200
+        {% else %}bg-accent/10 border border-accent/30 text-accent{% endif %}">
+        <span class="material-symbols-outlined text-[16px]">
+          {% if msg.tags == 'error' or msg.tags == 'danger' %}error
+          {% elif msg.tags == 'warning' %}warning
+          {% elif msg.tags == 'success' %}check_circle
+          {% else %}info{% endif %}
+        </span>
+        {{ msg }}
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- ── MAIN CONTENT ── -->
+  <main class="flex-1 overflow-y-auto">
+    <div class="max-w-screen-2xl mx-auto px-4 py-6">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <!-- ── FOOTER ── -->
+  <footer class="border-t border-lo dark:border-do px-6 py-3 flex items-center justify-between flex-shrink-0">
+    <span class="mono-sm text-loscl dark:text-doscl">POLARGRID © 2026 · SIH26061 · Ministry of Earth Sciences</span>
+    <span class="mono-sm text-loscl dark:text-doscl">AI-Driven Polar Energy Management</span>
+  </footer>
+
+</div><!-- end main wrapper -->
+
+<!-- ═══════════════════════════════════════════════════════
+     GLOBAL JS
+═══════════════════════════════════════════════════════ -->
+<script>
+  /* Sidebar */
+  function toggleSidebar() {
+    var sb = document.getElementById('pg-sidebar');
+    var ov = document.getElementById('sidebar-overlay');
+    sb.classList.toggle('-translate-x-full');
+    ov.classList.toggle('hidden');
+  }
+  function closeSidebar() {
+    document.getElementById('pg-sidebar').classList.add('-translate-x-full');
+    document.getElementById('sidebar-overlay').classList.add('hidden');
+  }
+
+  /* Theme */
+  function toggleTheme() {
+    var html = document.documentElement;
+    if (html.classList.contains('dark')) {
+      html.classList.remove('dark');
+      localStorage.setItem('polargrid-theme', 'light');
+    } else {
+      html.classList.add('dark');
+      localStorage.setItem('polargrid-theme', 'dark');
+    }
+  }
+
+  /* Live clock */
+  function updateClock() {
+    var el = document.getElementById('pg-timestamp');
+    if (el) {
+      var now = new Date();
+      el.textContent = now.toUTCString().slice(17, 22) + ' UTC';
+    }
+  }
+  setInterval(updateClock, 30000);
+</script>
+
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

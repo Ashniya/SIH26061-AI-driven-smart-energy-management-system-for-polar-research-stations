@@ -1,0 +1,608 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <script>if(localStorage.getItem('polargrid-theme')!=='light')document.documentElement.classList.add('dark');</script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'accent': '#38BDF8',
+            'accent-deep': '#0369A1',
+            'on-accent': '#06131D',
+            'success': '#065F46',
+            'on-success': '#FFFFFF',
+            'warning': '#92400E',
+            'on-warning': '#FFFFFF',
+            'error': '#B91C1C',
+            'on-error': '#FFFFFF',
+            'info': '#0369A1',
+            'on-info': '#FFFFFF',
+            'light-primary': '#0F172A',
+            'light-on-primary': '#FFFFFF',
+            'light-surface': '#F1F7FB',
+            'light-on-surface': '#0B1520',
+            'light-surface-container': '#FFFFFF',
+            'light-on-surface-container': '#0B1520',
+            'light-surface-container-low': '#E4F0F8',
+            'light-on-surface-container-low': '#475E75',
+            'light-outline': '#C2D6E8',
+            'light-outline-variant': '#D9E6F2',
+            'dark-primary': '#F1F5F9',
+            'dark-on-primary': '#0A0C0E',
+            'dark-surface': '#0A0C0E',
+            'dark-on-surface': '#F1F5F9',
+            'dark-surface-container': '#121519',
+            'dark-on-surface-container': '#F1F5F9',
+            'dark-surface-container-low': '#181C22',
+            'dark-on-surface-container-low': '#94A3B8',
+            'dark-outline': '#2A3038',
+            'dark-outline-variant': '#1F242B',
+          },
+          borderRadius: {
+            'sm': '4px',
+            'DEFAULT': '6px',
+            'md': '8px',
+            'lg': '12px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '12px',
+            'gutter-lg': '16px',
+            'gutter-xl': '24px',
+            'section': '32px',
+            'page-margin': '24px',
+          },
+          fontFamily: {
+            'display': ['"Alata"', 'sans-serif'],
+            'headline': ['"Alata"', 'sans-serif'],
+            'title': ['"Instrument Sans"', 'sans-serif'],
+            'body': ['"Instrument Sans"', 'sans-serif'],
+            'label': ['"Instrument Sans"', 'sans-serif'],
+            'mono': ['"Spline Sans Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex">
+    <!-- Persistent Left Sidebar -->
+    <aside id="sidebar" class="hidden lg:flex lg:w-60 lg:flex-col shrink-0 min-h-screen border-r border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container">
+      <div class="h-14 px-gutter-lg border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center">
+        <div>
+          <span class="font-headline text-lg font-bold block leading-none tracking-wider">POLARGRID</span>
+          <span class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low block mt-1">ADMIN CONSOLE</span>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-gutter-md flex flex-col justify-between overflow-y-auto" aria-label="Primary Navigation">
+        <div class="flex flex-col gap-gutter-lg">
+          <div>
+            <span class="px-gutter-sm font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low block mb-gutter-xs">Navigation</span>
+            <ul class="flex flex-col gap-gutter-xs mb-3">
+              <li><a href="/" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-accent font-body text-sm"><span class="material-symbols-outlined text-[18px] text-accent">public</span><span>Public Landing Portal</span></a></li>
+            </ul>
+
+            <span class="px-gutter-sm font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low block mb-gutter-xs">Fleet Command</span>
+            <ul class="flex flex-col gap-gutter-xs">
+              <li><a href="{% url 'energy:admin_dashboard' %}" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface font-label text-sm"><span class="material-symbols-outlined text-[18px] text-accent-deep dark:text-accent" aria-hidden="true">shield_person</span><span>Fleet Overview</span></a></li>
+              <li><a href="{% url 'stations:list' %}" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">location_on</span><span>Station Profiles</span></a></li>
+              <li><a href="{% url 'alerts:list' %}" class="flex items-center justify-between px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span><span>Alerts &amp; Incidents</span></span><span class="px-1.5 py-0.5 rounded-full bg-accent text-on-accent font-mono text-xs tabular-nums">{{ active_alert_count|default:"3" }}</span></a></li>
+            </ul>
+          </div>
+
+          <div>
+            <span class="px-gutter-sm font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low block mb-gutter-xs">Role Dashboards</span>
+            <ul class="flex flex-col gap-gutter-xs">
+              <li><a href="{% url 'energy:operator_dashboard' %}" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">bolt</span><span>Energy Operator Desk</span></a></li>
+              <li><a href="{% url 'energy:researcher_dashboard' %}" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">science</span><span>Researcher Portal</span></a></li>
+            </ul>
+          </div>
+
+          <div>
+            <span class="px-gutter-sm font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low block mb-gutter-xs">DevOps &amp; Administration</span>
+            <ul class="flex flex-col gap-gutter-xs">
+              <li><a href="{% url 'accounts:user_management' %}" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px] text-accent" aria-hidden="true">manage_accounts</span><span>User &amp; Station Management</span></a></li>
+              <li><a href="#devops-section" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px] text-accent" aria-hidden="true">cloud</span><span>DevOps &amp; Infrastructure</span></a></li>
+              <li><a href="#users-section" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">group</span><span>User &amp; Role Assignments</span></a></li>
+              <li><a href="/health/" target="_blank" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">dns</span><span>System Health (/health/)</span></a></li>
+              <li><a href="{% url 'energy:optimization_list' %}" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">description</span><span>Audit Reports</span></a></li>
+              <li><a href="/admin/" target="_blank" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span><span>Django Admin</span></a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="w-full flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span><span>Sign Out</span></button>
+          </form>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="h-14 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <button type="button" id="mobile-menu-btn" aria-label="Open navigation" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+          <select id="station-nav-select" aria-label="Station selector" class="px-gutter-md py-gutter-xs rounded-sm border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface font-label text-xs focus:border-accent focus:outline-none">
+            <option value="all">All Stations (Global)</option>
+            {% for s in stations %}
+            <option value="{{ s.code }}">{{ s.name }} · {{ s.latitude }}°</option>
+            {% endfor %}
+          </select>
+          <span class="hidden md:inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm border border-accent/40 bg-accent/10 text-accent-deep dark:text-accent font-mono text-xs">
+            DEMO · SIMULATED · {% now "Y-m-d H:i" %} UTC
+          </span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button id="theme-toggle" type="button" aria-label="Toggle theme" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant dark:border-dark-outline-variant hover:border-accent font-label text-xs">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">contrast</span>
+            <span id="theme-label" class="hidden sm:inline">Theme</span>
+          </button>
+          <a href="{% url 'alerts:list' %}" aria-label="unread alerts" class="relative inline-flex items-center justify-center w-9 h-9 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant hover:border-accent">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+            {% if active_alert_count > 0 %}<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent"></span>{% endif %}
+          </a>
+          <div class="hidden sm:flex items-center gap-gutter-sm pl-gutter-sm border-l border-light-outline-variant dark:border-dark-outline-variant">
+            <div class="w-7 h-7 rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-mono text-xs">
+              {{ request.user.first_name|default:"A"|slice:":1" }}{{ request.user.last_name|default:"N"|slice:":1" }}
+            </div>
+            <div class="leading-tight">
+              <span class="font-label text-xs block">{{ request.user.get_full_name|default:request.user.username }}</span>
+              <span class="font-mono text-[11px] text-light-on-surface-container-low dark:text-dark-on-surface-container-low block">Global Admin</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-xl">
+        <!-- Page Title -->
+        <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+          <div>
+            <span class="font-mono text-xs text-accent-deep dark:text-accent uppercase tracking-wider">GLOBAL FLEET COMMAND</span>
+            <h1 class="font-headline text-2xl mt-gutter-xs">Administrator Dashboard</h1>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <a href="#users-section" class="px-gutter-md py-gutter-xs rounded-sm border border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container font-label text-sm hover:border-accent">Manage Roles</a>
+            <a href="{% url 'energy:optimization_list' %}" class="px-gutter-md py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-sm hover:opacity-90">Export Fleet Audit</a>
+          </div>
+        </div>
+
+        <!-- Station Visual Fleet Strip (Real Polar Station Photographs) -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+          {% for summary in summaries %}
+          <a href="{% url 'stations:detail' summary.station.code %}" class="group bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-lg overflow-hidden hover:border-accent transition-all duration-300 hover:shadow-xl block">
+            <div class="relative h-48 overflow-hidden bg-black/60">
+              {% if summary.station.code == 'MAIT' %}
+              <img src="{% static 'images/maitri_station.jpg' %}" alt="Maitri Research Station, Antarctica" class="w-full h-full object-cover object-bottom group-hover:scale-105 transition-transform duration-500">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+              <div class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded text-[10px] font-mono font-bold tracking-wider uppercase bg-blue-950/80 text-blue-200 border border-blue-400/40 backdrop-blur-sm">
+                Antarctica · 70°S
+              </div>
+              {% elif summary.station.code == 'BHAR' %}
+              <img src="{% static 'images/bharati_station.jpg' %}" alt="Bharati Research Station, Antarctica" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+              <div class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded text-[10px] font-mono font-bold tracking-wider uppercase bg-cyan-950/80 text-cyan-200 border border-cyan-400/40 backdrop-blur-sm">
+                Antarctica · 69°S
+              </div>
+              {% else %}
+              <img src="{% static 'images/himadri_station.jpg' %}" alt="Himadri Research Station, Arctic Svalbard" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+              <div class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded text-[10px] font-mono font-bold tracking-wider uppercase bg-amber-950/80 text-amber-200 border border-amber-400/40 backdrop-blur-sm">
+                Arctic · 78°N
+              </div>
+              {% endif %}
+              <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white">
+                <span class="font-headline text-base font-semibold tracking-wide drop-shadow">{{ summary.station.name }}</span>
+                <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-black/60 border border-white/20 font-bold">{{ summary.station.code }}</span>
+              </div>
+            </div>
+            <div class="p-gutter-md flex items-center justify-between">
+              <div>
+                <span class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">
+                  {% if summary.latest_reading %}
+                  {{ summary.latest_reading.total_generation_kw|floatformat:1 }} kW Gen · {{ summary.latest_reading.battery_soc_pct|floatformat:1 }}% SoC
+                  {% else %}
+                  Capacity: {{ summary.station.total_installed_capacity_kw|floatformat:0 }} kW
+                  {% endif %}
+                </span>
+              </div>
+              {% if summary.station.code == 'HIMA' %}
+              <span class="px-2 py-0.5 rounded-sm border border-warning/40 bg-warning/10 text-warning font-mono text-xs font-semibold">POLAR NIGHT</span>
+              {% else %}
+              <span class="px-2 py-0.5 rounded-sm border border-success/40 bg-success/10 text-success font-mono text-xs font-semibold">OPTIMAL</span>
+              {% endif %}
+            </div>
+          </a>
+          {% endfor %}
+        </section>
+
+        <!-- Global KPI Row -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-gutter-md">
+          <article class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Total Generation</span>
+              <span class="font-mono text-xs text-accent-deep dark:text-accent">SIM</span>
+            </div>
+            <p class="font-headline text-2xl tabular-nums">{{ total_gen|default:"412.6" }} kW</p>
+            <span class="font-mono text-xs text-success tabular-nums">Demand: {{ total_load|default:"389.2" }} kW</span>
+          </article>
+
+          <article class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Renewable Share</span>
+              <span class="font-mono text-xs text-accent-deep dark:text-accent">SIM</span>
+            </div>
+            <p class="font-headline text-2xl tabular-nums">{{ avg_re|floatformat:1|default:"78.4" }}%</p>
+            <span class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low tabular-nums">Wind ~54% · Solar ~24%</span>
+          </article>
+
+          <article class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Fleet Battery SoC</span>
+              <span class="font-mono text-xs text-accent-deep dark:text-accent">SIM</span>
+            </div>
+            <p class="font-headline text-2xl tabular-nums">{{ avg_soc|floatformat:1|default:"81.7" }}%</p>
+            <span class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low tabular-nums">1,470 / 1,800 kWh</span>
+          </article>
+
+          <article class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Diesel Reserves</span>
+              <span class="font-mono text-xs text-warning">SIM</span>
+            </div>
+            <p class="font-headline text-2xl tabular-nums">48,200 L</p>
+            <span class="font-mono text-xs text-warning tabular-nums">Himadri 41% (Monitor)</span>
+          </article>
+
+          <article class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Node Health</span>
+              <span class="font-mono text-xs text-success">99.4%</span>
+            </div>
+            <p class="font-headline text-2xl tabular-nums">{{ active_alerts|length }} Active Alert{{ active_alerts|length|pluralize }}</p>
+            <span class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">{{ stations|length }}/{{ stations|length }} Nodes Online</span>
+          </article>
+        </section>
+
+        <!-- Station Comparison Table + Fleet Generation Chart -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg">
+          <!-- Station Comparison -->
+          <div class="xl:col-span-7 bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded overflow-hidden flex flex-col">
+            <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between">
+              <div>
+                <h2 class="font-title text-sm font-semibold">Station Comparison Matrix</h2>
+                <span class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">LIVE DB SNAPSHOT · {% now "H:i" %} UTC</span>
+              </div>
+              <a href="{% url 'stations:list' %}" class="font-label text-xs text-accent-deep dark:text-accent hover:underline">Inspect Stations</a>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant">
+                  <tr>
+                    <th class="px-gutter-lg py-gutter-sm font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Station</th>
+                    <th class="px-gutter-lg py-gutter-sm font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Gen / Load (kW)</th>
+                    <th class="px-gutter-lg py-gutter-sm font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low">RE %</th>
+                    <th class="px-gutter-lg py-gutter-sm font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Battery</th>
+                    <th class="px-gutter-lg py-gutter-sm font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Diesel</th>
+                    <th class="px-gutter-lg py-gutter-sm font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant font-mono text-xs tabular-nums">
+                  {% for s in summaries %}
+                  <tr class="hover:bg-light-surface-container-low/60 dark:hover:bg-dark-surface-container-low/60">
+                    <td class="px-gutter-lg py-gutter-md font-label text-sm font-medium"><a href="{% url 'stations:detail' s.station.code %}" class="hover:text-accent">{{ s.station.name|truncatewords:2 }}</a></td>
+                    <td class="px-gutter-lg py-gutter-md whitespace-nowrap">
+                      {% if s.latest_reading %}
+                      {{ s.latest_reading.total_generation_kw|floatformat:1 }} / {{ s.latest_reading.total_load_kw|floatformat:1 }}
+                      {% else %}
+                      — / —
+                      {% endif %}
+                    </td>
+                    <td class="px-gutter-lg py-gutter-md text-accent-deep dark:text-accent font-semibold">
+                      {% widthratio s.station.renewable_fraction 1 100 %}%
+                    </td>
+                    <td class="px-gutter-lg py-gutter-md">
+                      {% if s.latest_reading %}{{ s.latest_reading.battery_soc_pct|floatformat:1 }}%{% else %}—{% endif %}
+                    </td>
+                    <td class="px-gutter-lg py-gutter-md whitespace-nowrap">
+                      {% if s.station.code == 'HIMA' %}
+                      <span class="text-warning">6,900 L</span>
+                      {% elif s.station.code == 'BHAR' %}
+                      18,900 L
+                      {% else %}
+                      22,400 L
+                      {% endif %}
+                    </td>
+                    <td class="px-gutter-lg py-gutter-md whitespace-nowrap">
+                      {% if s.station.code == 'HIMA' %}
+                      <span class="px-2 py-0.5 rounded-sm border border-warning/40 bg-warning/10 text-warning text-xs whitespace-nowrap">POLAR NIGHT</span>
+                      {% else %}
+                      <span class="px-2 py-0.5 rounded-sm border border-success/40 bg-success/10 text-success text-xs whitespace-nowrap">OPTIMAL</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Global Generation vs Demand SVG Chart -->
+          <div class="xl:col-span-5 bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-lg flex flex-col justify-between gap-gutter-md relative">
+            <div class="flex items-start justify-between">
+              <div>
+                <h2 class="font-title text-sm font-semibold">24h Fleet Gen vs Demand</h2>
+                <span class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Unit: kW · Hover points for readout</span>
+              </div>
+              <div class="flex items-center gap-gutter-md font-mono text-xs">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-accent-deep dark:bg-accent inline-block"></span>Gen</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-light-on-surface dark:bg-dark-on-surface inline-block"></span>Load</span>
+              </div>
+            </div>
+            <div id="chart-readout" class="font-mono text-xs text-accent-deep dark:text-accent h-4">12:00 UTC · Gen: 438 kW · Load: 392 kW</div>
+            <svg viewBox="0 0 460 180" class="w-full h-44" role="img" aria-label="24-hour fleet generation versus demand chart">
+              <g stroke="currentColor" class="text-light-outline-variant dark:text-dark-outline-variant" stroke-width="1">
+                <line x1="36" y1="20" x2="445" y2="20" stroke-dasharray="3 3"></line>
+                <line x1="36" y1="65" x2="445" y2="65" stroke-dasharray="3 3"></line>
+                <line x1="36" y1="110" x2="445" y2="110" stroke-dasharray="3 3"></line>
+                <line x1="36" y1="155" x2="445" y2="155"></line>
+              </g>
+              <g class="fill-light-on-surface-container-low dark:fill-dark-on-surface-container-low font-mono" font-size="9">
+                <text x="4" y="23">500</text><text x="4" y="68">375</text><text x="4" y="113">250</text><text x="4" y="158">125</text>
+                <text x="36" y="172">00:00</text><text x="170" y="172">08:00</text><text x="300" y="172">16:00</text><text x="415" y="172">24:00</text>
+              </g>
+              <polyline fill="none" stroke="currentColor" class="text-light-on-surface dark:text-dark-on-surface" stroke-width="1.75" points="36,112 95,104 155,86 215,74 275,68 335,72 395,88 445,96"></polyline>
+              <polyline fill="none" stroke="#0284C7" stroke-width="2" points="36,118 95,98 155,70 215,52 275,46 335,58 395,80 445,88"></polyline>
+              <g class="cursor-pointer">
+                <circle cx="36" cy="118" r="4" fill="#38BDF8" onmouseenter="document.getElementById('chart-readout').textContent='00:00 UTC · Gen: 228 kW · Load: 244 kW'"></circle>
+                <circle cx="155" cy="70" r="4" fill="#38BDF8" onmouseenter="document.getElementById('chart-readout').textContent='08:00 UTC · Gen: 360 kW · Load: 318 kW'"></circle>
+                <circle cx="275" cy="46" r="4" fill="#38BDF8" onmouseenter="document.getElementById('chart-readout').textContent='12:00 UTC · Gen: 438 kW · Load: 392 kW'"></circle>
+                <circle cx="395" cy="80" r="4" fill="#38BDF8" onmouseenter="document.getElementById('chart-readout').textContent='20:00 UTC · Gen: 334 kW · Load: 310 kW'"></circle>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <!-- Audit Logs & Data Ingestion Status -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <div class="lg:col-span-7 bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded overflow-hidden">
+            <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between">
+              <h2 class="font-title text-sm font-semibold">Recent Audit &amp; Governance Logs</h2>
+              <span class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">IMMUTABLE LEDGER</span>
+            </div>
+            <div class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant font-mono text-xs">
+              {% for run in recent_runs|slice:":4" %}
+              <div class="px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+                <span>{{ run.started_at|date:"H:i" }} UTC · Run #{{ run.pk }} [{{ run.station.code }}] {{ run.status|upper }} · Solve: {{ run.solve_time_s|floatformat:2 }}s · RE: {% widthratio run.renewable_fraction 1 100 %}%</span>
+                <span class="text-accent-deep dark:text-accent shrink-0 font-semibold">{{ run.triggered_by|upper }}</span>
+              </div>
+              {% empty %}
+              <div class="px-gutter-lg py-gutter-sm text-light-on-surface-container-low">No recent optimization runs recorded.</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <h2 class="font-title text-sm font-semibold">Data Ingestion Pipelines</h2>
+              <a href="/health/" target="_blank" class="font-label text-xs text-accent-deep dark:text-accent hover:underline">Probe /health/</a>
+            </div>
+            <div class="flex flex-col gap-gutter-sm font-mono text-xs">
+              <div class="flex items-center justify-between p-gutter-sm rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low">
+                <span>SCADA Telemetry Stream (Live DB)</span>
+                <span class="text-success">ACTIVE · 24h BUFFER</span>
+              </div>
+              <div class="flex items-center justify-between p-gutter-sm rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low">
+                <span>AWS Weather &amp; ERA5 Sync</span>
+                <span class="text-success">SYNCHRONIZED</span>
+              </div>
+              <div class="flex items-center justify-between p-gutter-sm rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low">
+                <span>HiGHS MILP Solver Engine</span>
+                <span class="text-accent-deep dark:text-accent">IDLE · READY</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DevOps & Infrastructure Section -->
+        <section id="devops-section" class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-md">
+            <div>
+              <span class="font-mono text-xs text-accent-deep dark:text-accent uppercase tracking-wider">INFRASTRUCTURE SUITE</span>
+              <h2 class="font-headline text-xl mt-0.5">DevOps &amp; Infrastructure Administration</h2>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded-sm border border-warning/40 bg-warning/10 text-warning font-mono text-xs">
+              CONFIGURATION REFERENCE · DIRECT CLI PROTECTED
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
+            <!-- Terraform Card -->
+            <div id="terraform" class="p-gutter-md rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low flex flex-col justify-between gap-gutter-md">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-xs uppercase tracking-wider font-semibold">Terraform Provisioning</span>
+                  <span class="font-mono text-xs text-accent">IaC</span>
+                </div>
+                <p class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low mt-1">
+                  VPC 10.0.0.0/16 · Subnet · IGW · SecGroups · EC2
+                </p>
+                <div class="mt-gutter-sm text-xs font-mono space-y-1">
+                  <div class="text-success">✓ providers: aws ~&gt; 5.0</div>
+                  <div class="text-success">✓ resources defined: {{ devops_info.terraform_resources|length|default:"5" }}</div>
+                  <div class="text-light-on-surface-container-low dark:text-dark-on-surface-container-low truncate">terraform/main.tf</div>
+                </div>
+              </div>
+              <div class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant text-[11px] font-mono text-light-on-surface-container-low dark:text-dark-on-surface-container-low">
+                <code>$ terraform plan</code>
+              </div>
+            </div>
+
+            <!-- Ansible Card -->
+            <div id="ansible" class="p-gutter-md rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low flex flex-col justify-between gap-gutter-md">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-xs uppercase tracking-wider font-semibold">Ansible Deployment</span>
+                  <span class="font-mono text-xs text-accent">PLAYBOOKS</span>
+                </div>
+                <p class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low mt-1">
+                  Edge configuration &amp; Nagios NRPE agent rollout
+                </p>
+                <div class="mt-gutter-sm text-xs font-mono space-y-1">
+                  <div class="text-success">✓ hosts: polargrid-app, polargrid-monitor</div>
+                  <div class="text-success">✓ roles: django_app, nginx</div>
+                  <div class="text-light-on-surface-container-low dark:text-dark-on-surface-container-low truncate">ansible/site.yml</div>
+                </div>
+              </div>
+              <div class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant text-[11px] font-mono text-light-on-surface-container-low dark:text-dark-on-surface-container-low">
+                <code>$ ansible-playbook -i hosts.yml site.yml</code>
+              </div>
+            </div>
+
+            <!-- Docker Card -->
+            <div id="docker" class="p-gutter-md rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low flex flex-col justify-between gap-gutter-md">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-xs uppercase tracking-wider font-semibold">Docker Containers</span>
+                  <span class="font-mono text-xs text-accent">COMPOSE</span>
+                </div>
+                <p class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low mt-1">
+                  Multi-container Web &amp; PostgreSQL 16 Alpine
+                </p>
+                <div class="mt-gutter-sm text-xs font-mono space-y-1">
+                  <div class="text-success">✓ web: Gunicorn on 8080</div>
+                  <div class="text-success">✓ db: postgres:16-alpine (healthy)</div>
+                  <div class="text-light-on-surface-container-low dark:text-dark-on-surface-container-low truncate">docker-compose.yml</div>
+                </div>
+              </div>
+              <div class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant text-[11px] font-mono text-light-on-surface-container-low dark:text-dark-on-surface-container-low">
+                <code>$ docker-compose up --build -d</code>
+              </div>
+            </div>
+
+            <!-- Nagios Card -->
+            <div id="nagios" class="p-gutter-md rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low flex flex-col justify-between gap-gutter-md">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-xs uppercase tracking-wider font-semibold">Nagios Monitoring</span>
+                  <span class="font-mono text-xs text-accent">TELEMETRY</span>
+                </div>
+                <p class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low mt-1">
+                  Synthetic health checks &amp; battery SoC thresholding
+                </p>
+                <div class="mt-gutter-sm text-xs font-mono space-y-1">
+                  <div class="text-success">✓ HTTP &amp; Health Probe (/health/)</div>
+                  <div class="text-success">✓ checks defined: {{ devops_info.nagios_services|length|default:"5" }}</div>
+                  <div class="text-light-on-surface-container-low dark:text-dark-on-surface-container-low truncate">monitoring/nagios/services.cfg</div>
+                </div>
+              </div>
+              <div class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant text-[11px] font-mono text-light-on-surface-container-low dark:text-dark-on-surface-container-low">
+                <code>$ check_nrpe -H localhost -c check_load</code>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- User & Role Assignments Section -->
+        <section id="users-section" class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded overflow-hidden">
+          <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between">
+            <div>
+              <h2 class="font-title text-sm font-semibold">User &amp; Role Assignments</h2>
+              <span class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">ROLE-BASED ACCESS CONTROL (RBAC)</span>
+            </div>
+            <a href="/admin/auth/user/" target="_blank" class="font-label text-xs text-accent-deep dark:text-accent hover:underline">Manage via Admin &rarr;</a>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant font-label text-xs uppercase text-light-on-surface-container-low dark:text-dark-on-surface-container-low">
+                <tr>
+                  <th class="px-gutter-lg py-gutter-sm">Username</th>
+                  <th class="px-gutter-lg py-gutter-sm">Name</th>
+                  <th class="px-gutter-lg py-gutter-sm">Assigned Role</th>
+                  <th class="px-gutter-lg py-gutter-sm">Station Affiliation</th>
+                  <th class="px-gutter-lg py-gutter-sm">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant font-mono text-xs">
+                {% for u in all_users %}
+                <tr>
+                  <td class="px-gutter-lg py-gutter-sm font-semibold">{{ u.username }}</td>
+                  <td class="px-gutter-lg py-gutter-sm font-body">{{ u.get_full_name|default:"—" }}</td>
+                  <td class="px-gutter-lg py-gutter-sm">
+                    {% if u.profile.role == 'administrator' or u.is_superuser %}
+                    <span class="px-2 py-0.5 rounded-sm bg-accent/10 border border-accent/40 text-accent font-semibold">ADMINISTRATOR</span>
+                    {% elif u.profile.role == 'station_operator' %}
+                    <span class="px-2 py-0.5 rounded-sm bg-success/10 border border-success/40 text-success font-semibold">STATION OPERATOR</span>
+                    {% else %}
+                    <span class="px-2 py-0.5 rounded-sm bg-light-surface-container-low border border-light-outline dark:border-dark-outline font-semibold">VIEWER / RESEARCHER</span>
+                    {% endif %}
+                  </td>
+                  <td class="px-gutter-lg py-gutter-sm font-body">{{ u.profile.station_affiliation|default:"All Stations" }}</td>
+                  <td class="px-gutter-lg py-gutter-sm text-success">{% if u.is_active %}ACTIVE{% else %}INACTIVE{% endif %}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const btn = document.getElementById('theme-toggle');
+      const label = document.getElementById('theme-label');
+      btn.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        if (label) label.textContent = isDark ? 'Dark' : 'Light';
+        try { localStorage.setItem('polargrid-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      });
+      const menuBtn = document.getElementById('mobile-menu-btn');
+      const sidebar = document.getElementById('sidebar');
+      if (menuBtn && sidebar) {
+        menuBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('hidden');
+          sidebar.classList.toggle('fixed');
+          sidebar.classList.toggle('inset-y-0');
+          sidebar.classList.toggle('left-0');
+          sidebar.classList.toggle('z-50');
+        });
+      }
+      const select = document.getElementById('station-nav-select');
+      if (select) {
+        select.addEventListener('change', () => {
+          if (select.value === 'all') {
+            window.location.href = '{% url "energy:admin_dashboard" %}';
+          } else {
+            window.location.href = '/stations/' + select.value + '/';
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

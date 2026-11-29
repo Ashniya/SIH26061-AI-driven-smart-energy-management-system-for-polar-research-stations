@@ -1,0 +1,135 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <script>if(localStorage.getItem('polargrid-theme')!=='light')document.documentElement.classList.add('dark');</script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'accent': '#38BDF8',
+            'accent-deep': '#0369A1',
+            'on-accent': '#06131D',
+            'success': '#065F46',
+            'warning': '#92400E',
+            'error': '#B91C1C',
+            'light-surface': '#F1F7FB',
+            'light-surface-container': '#FFFFFF',
+            'light-surface-container-low': '#E4F0F8',
+            'light-on-surface': '#0B1520',
+            'light-on-surface-container-low': '#475E75',
+            'light-outline': '#C2D6E8',
+            'dark-surface': '#0A0C0E',
+            'dark-surface-container': '#121519',
+            'dark-surface-container-low': '#181C22',
+            'dark-on-surface': '#F1F5F9',
+            'dark-on-surface-container-low': '#94A3B8',
+            'dark-outline': '#2A3038',
+            'dark-outline-variant': '#1F242B',
+          },
+          fontFamily: {
+            'headline': ['"Alata"', 'sans-serif'],
+            'body': ['"Instrument Sans"', 'sans-serif'],
+            'mono': ['"Spline Sans Mono"', 'monospace'],
+            'label': ['"Instrument Sans"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-center items-center p-6">
+    <div class="w-full max-w-lg rounded-2xl bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline-variant p-8 shadow-xl">
+      
+      <div class="flex items-center justify-between mb-6 pb-4 border-b border-light-outline dark:border-dark-outline-variant">
+        <div>
+          <span class="font-mono text-xs text-accent uppercase tracking-wider block">ADMINISTRATION</span>
+          <h1 class="font-headline text-2xl text-light-on-surface dark:text-dark-on-surface mt-1">Create User Account</h1>
+        </div>
+        <a href="{% url 'accounts:user_management' %}" class="font-mono text-xs text-zinc-400 hover:text-accent flex items-center gap-1">
+          <span class="material-symbols-outlined text-[16px]">close</span>
+        </a>
+      </div>
+
+      <!-- Messages -->
+      {% if messages %}
+      <div class="space-y-2 mb-4">
+        {% for msg in messages %}
+        <div class="p-3 rounded text-xs font-mono border {% if msg.tags == 'error' %}border-error/40 bg-error/10 text-error{% else %}border-accent/40 bg-accent/10 text-accent{% endif %}">
+          {{ msg }}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <form method="post" class="space-y-4">
+        {% csrf_token %}
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low mb-1">First Name</label>
+            <input type="text" name="first_name" placeholder="e.g. Rahul" class="w-full px-3 py-2 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface-container-low text-sm font-body focus:border-accent focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low mb-1">Last Name</label>
+            <input type="text" name="last_name" placeholder="e.g. Sharma" class="w-full px-3 py-2 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface-container-low text-sm font-body focus:border-accent focus:outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low mb-1">Email Address (Login ID)</label>
+          <input type="email" name="email" required placeholder="user@polar.com" class="w-full px-3 py-2 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface-container-low text-sm font-body focus:border-accent focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low mb-1">Temporary Password</label>
+          <input type="password" name="password" required placeholder="••••••••••••" class="w-full px-3 py-2 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface-container-low text-sm font-body focus:border-accent focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low mb-1">System Role</label>
+          <select name="role" id="role-select" class="w-full px-3 py-2 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface-container-low text-sm font-body focus:border-accent focus:outline-none">
+            <option value="station_operator" selected>Station Operator (Station-Specific Control)</option>
+            <option value="viewer">Researcher (Read-Only All Stations)</option>
+            <option value="administrator">Administrator (Full Global Fleet Control)</option>
+          </select>
+        </div>
+
+        <!-- Station Selection Dropdown (Dropdown & checkboxes) -->
+        <div id="station-assignment-block">
+          <label class="block font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low mb-1">Assigned Station(s)</label>
+          <p class="font-mono text-[11px] text-zinc-400 mb-2">Operators are strictly bound to their assigned outpost(s):</p>
+          <div class="space-y-2 p-3 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface-container-low">
+            {% for s in stations %}
+            <label class="flex items-center gap-2 cursor-pointer font-mono text-xs">
+              <input type="checkbox" name="station_codes" value="{{ s.code }}" class="rounded text-accent focus:ring-accent">
+              <span class="font-bold text-light-on-surface dark:text-dark-on-surface">{{ s.name }}</span>
+              <span class="text-zinc-400">({{ s.code }})</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="pt-4 flex items-center justify-end gap-3">
+          <a href="{% url 'accounts:user_management' %}" class="px-4 py-2 rounded border border-light-outline dark:border-dark-outline font-label text-xs uppercase tracking-wider hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors">
+            Cancel
+          </a>
+          <button type="submit" class="px-6 py-2 rounded bg-accent text-on-accent font-label text-xs uppercase tracking-wider font-semibold hover:bg-sky-300 transition-colors shadow">
+            Create Account
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</body>
+</html>

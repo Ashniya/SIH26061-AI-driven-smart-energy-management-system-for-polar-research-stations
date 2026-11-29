@@ -1,0 +1,79 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <script>if(localStorage.getItem('polargrid-theme')!=='light')document.documentElement.classList.add('dark');</script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'accent': '#38BDF8',
+            'on-accent': '#06131D',
+            'light-surface': '#F1F7FB',
+            'light-surface-container': '#FFFFFF',
+            'dark-surface': '#0A0C0E',
+            'dark-surface-container': '#121519',
+            'dark-surface-container-low': '#181C22',
+            'dark-outline': '#2A3038',
+            'dark-outline-variant': '#1F242B',
+          },
+          fontFamily: {
+            'headline': ['"Alata"', 'sans-serif'],
+            'body': ['"Instrument Sans"', 'sans-serif'],
+            'mono': ['"Spline Sans Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased min-h-screen flex items-center justify-center p-6">
+  <div class="w-full max-w-md rounded-2xl bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline-variant p-8 shadow-2xl">
+    
+    <div class="text-center mb-6">
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-white border border-zinc-200 shadow mb-3">
+        <svg class="w-6 h-6" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+        </svg>
+      </div>
+      <h1 class="font-headline text-xl text-light-on-surface dark:text-dark-on-surface">Sign in with Google</h1>
+      <p class="font-body text-xs text-zinc-400 mt-1">Authorized NCPOR &amp; Polar Research Accounts Only</p>
+    </div>
+
+    <form method="post" action="{% url 'accounts:google_login' %}" class="space-y-4">
+      {% csrf_token %}
+      
+      <div>
+        <label class="block font-label text-xs uppercase tracking-wider text-zinc-400 mb-1">Google Email Address</label>
+        <input type="email" name="google_email" value="researcher@polar.com" required placeholder="name@polar.com" autofocus class="w-full px-3 py-2.5 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface-container-low font-mono text-sm focus:border-accent focus:outline-none">
+      </div>
+
+      <div class="p-3 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline/40 dark:border-dark-outline/40 text-[11px] font-mono text-zinc-400 space-y-1">
+        <div class="font-bold text-accent">Approved Domains &amp; Accounts:</div>
+        <div>• <code>@polar.com</code> (All authorized researchers)</div>
+        <div>• <code>@ncpor.res.in</code> (Ministry researchers)</div>
+        <div>• Demo: <code class="text-zinc-200">researcher@polar.com</code></div>
+      </div>
+
+      <button type="submit" class="w-full py-2.5 rounded bg-accent text-on-accent font-label text-sm font-semibold hover:bg-sky-300 transition-colors shadow">
+        Verify &amp; Enter Portal
+      </button>
+
+      <a href="{% url 'accounts:login' %}" class="block text-center text-xs font-mono text-zinc-400 hover:text-accent mt-2">
+        ← Back to Standard Sign In
+      </a>
+    </form>
+  </div>
+</body>
+</html>

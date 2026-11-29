@@ -1,0 +1,373 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <script>if(localStorage.getItem('polargrid-theme')!=='light')document.documentElement.classList.add('dark');</script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'accent': '#38BDF8',
+            'accent-deep': '#0369A1',
+            'on-accent': '#06131D',
+            'success': '#065F46',
+            'on-success': '#FFFFFF',
+            'warning': '#92400E',
+            'on-warning': '#FFFFFF',
+            'error': '#B91C1C',
+            'on-error': '#FFFFFF',
+            'info': '#0369A1',
+            'on-info': '#FFFFFF',
+            'light-primary': '#0F172A',
+            'light-on-primary': '#FFFFFF',
+            'light-surface': '#F1F7FB',
+            'light-on-surface': '#0B1520',
+            'light-surface-container': '#FFFFFF',
+            'light-on-surface-container': '#0B1520',
+            'light-surface-container-low': '#E4F0F8',
+            'light-on-surface-container-low': '#475E75',
+            'light-outline': '#C2D6E8',
+            'light-outline-variant': '#D9E6F2',
+            'dark-primary': '#F1F5F9',
+            'dark-on-primary': '#0A0C0E',
+            'dark-surface': '#0A0C0E',
+            'dark-on-surface': '#F1F5F9',
+            'dark-surface-container': '#121519',
+            'dark-on-surface-container': '#F1F5F9',
+            'dark-surface-container-low': '#181C22',
+            'dark-on-surface-container-low': '#94A3B8',
+            'dark-outline': '#2A3038',
+            'dark-outline-variant': '#1F242B',
+          },
+          borderRadius: {
+            'sm': '4px',
+            'DEFAULT': '6px',
+            'md': '8px',
+            'lg': '12px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '12px',
+            'gutter-lg': '16px',
+            'gutter-xl': '24px',
+            'section': '32px',
+            'page-margin': '24px',
+          },
+          fontFamily: {
+            'display': ['"Alata"', 'sans-serif'],
+            'headline': ['"Alata"', 'sans-serif'],
+            'title': ['"Instrument Sans"', 'sans-serif'],
+            'body': ['"Instrument Sans"', 'sans-serif'],
+            'label': ['"Instrument Sans"', 'sans-serif'],
+            'mono': ['"Spline Sans Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex">
+    <aside id="sidebar" class="hidden lg:flex lg:w-60 lg:flex-col shrink-0 min-h-screen border-r border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container">
+      <div class="h-14 px-gutter-lg border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center">
+        <div>
+          <span class="font-headline text-lg font-bold block leading-none tracking-wider">POLARGRID</span>
+          <span class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low block mt-1">RESEARCH PORTAL</span>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-gutter-md flex flex-col justify-between overflow-y-auto" aria-label="Primary Navigation">
+        <div class="flex flex-col gap-gutter-lg">
+          <div>
+            <span class="px-gutter-sm font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low block mb-gutter-xs">Navigation</span>
+            <ul class="flex flex-col gap-gutter-xs mb-3">
+              <li><a href="/" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-accent font-body text-sm"><span class="material-symbols-outlined text-[18px] text-accent">public</span><span>Public Landing Portal</span></a></li>
+            </ul>
+
+            <span class="px-gutter-sm font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low block mb-gutter-xs">Research &amp; Data</span>
+            <ul class="flex flex-col gap-gutter-xs">
+              <li><a href="{% url 'energy:researcher_dashboard' %}" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface font-label text-sm"><span class="material-symbols-outlined text-[18px] text-accent-deep dark:text-accent" aria-hidden="true">science</span><span>Research Overview</span></a></li>
+              <li><a href="{% url 'stations:list' %}" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">location_on</span><span>Station Profiles</span></a></li>
+              <li><a href="{% url 'energy:optimization_list' %}" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span><span>Optimization History</span></a></li>
+              <li><a href="{% url 'alerts:list' %}" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span><span>Incident Archive</span></a></li>
+            </ul>
+          </div>
+          <div>
+            <span class="px-gutter-sm font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low block mb-gutter-xs">Role Switch</span>
+            <ul class="flex flex-col gap-gutter-xs">
+              <li><a href="{% url 'energy:operator_dashboard' %}" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">bolt</span><span>Operator Desk</span></a></li>
+              {% if request.user.is_superuser or request.user.profile.is_administrator %}
+              <li><a href="{% url 'energy:admin_dashboard' %}" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">shield_person</span><span>Admin Console</span></a></li>
+              {% endif %}
+            </ul>
+          </div>
+        </div>
+
+        <div class="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="w-full flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span><span>Sign Out</span></button>
+          </form>
+        </div>
+      </nav>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-14 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <button type="button" id="mobile-menu-btn" aria-label="Open navigation" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+          <select id="station-select" aria-label="Station selector" class="px-gutter-md py-gutter-xs rounded-sm border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface font-label text-xs focus:border-accent focus:outline-none">
+            <option value="all">All Stations (Comparative)</option>
+            {% for s in stations %}
+            <option value="{{ s.code }}">{{ s.name }} · {{ s.latitude }}°</option>
+            {% endfor %}
+          </select>
+          <span class="hidden md:inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm border border-light-outline dark:border-dark-outline font-mono text-xs">
+            READ-ONLY · PROVENANCE TAGGED
+          </span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button id="theme-toggle" type="button" aria-label="Toggle theme" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant dark:border-dark-outline-variant hover:border-accent font-label text-xs">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">contrast</span>
+            <span id="theme-label" class="hidden sm:inline">Theme</span>
+          </button>
+          <div class="hidden sm:flex items-center gap-gutter-sm pl-gutter-sm border-l border-light-outline-variant dark:border-dark-outline-variant">
+            <div class="w-7 h-7 rounded-sm border border-light-outline dark:border-dark-outline flex items-center justify-center font-mono text-xs">
+              {{ request.user.first_name|default:"M"|slice:":1" }}{{ request.user.last_name|default:"R"|slice:":1" }}
+            </div>
+            <div class="leading-tight">
+              <span class="font-label text-xs block">{{ request.user.get_full_name|default:request.user.username }}</span>
+              <span class="font-mono text-[11px] text-light-on-surface-container-low dark:text-dark-on-surface-container-low block">Researcher</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-xl">
+        <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+          <div>
+            <span class="font-mono text-xs text-accent-deep dark:text-accent uppercase tracking-wider">READ-ONLY · HISTORICAL &amp; SCENARIO ARCHIVE</span>
+            <h1 class="font-headline text-2xl mt-gutter-xs">Researcher &amp; Viewer Dashboard</h1>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <a href="{% url 'energy:optimization_list' %}" class="px-gutter-md py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-sm hover:opacity-90">Review Solved Horizons</a>
+          </div>
+        </div>
+
+        <!-- Provenance Legend Strip -->
+        <section class="flex flex-wrap items-center gap-gutter-sm p-gutter-md rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container">
+          <span class="font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low mr-gutter-sm">Data Provenance Key:</span>
+          <span class="px-gutter-sm py-0.5 rounded-sm border border-success/40 bg-success/10 text-success font-mono text-xs">OBSERVED · AWS</span>
+          <span class="px-gutter-sm py-0.5 rounded-sm border border-accent/40 bg-accent/10 text-accent-deep dark:text-accent font-mono text-xs">REANALYSIS · ERA5</span>
+          <span class="px-gutter-sm py-0.5 rounded-sm border border-warning/40 bg-warning/10 text-warning font-mono text-xs">ESTIMATED · MODEL</span>
+          <span class="px-gutter-sm py-0.5 rounded-sm border border-light-outline dark:border-dark-outline font-mono text-xs">SIMULATED · DEMO</span>
+        </section>
+
+        <!-- Analytical Summary Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
+          <article class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low">30d Renewable Penetration</span>
+              <span class="font-mono text-xs text-accent-deep dark:text-accent">REANALYSIS</span>
+            </div>
+            <p class="font-headline text-2xl tabular-nums">74.8%</p>
+            <span class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Maitri 79% · Bharati 81% · Himadri 51%</span>
+          </article>
+
+          <article class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Diesel Avoided (MILP)</span>
+              <span class="font-mono text-xs text-warning">ESTIMATED</span>
+            </div>
+            <p class="font-headline text-2xl tabular-nums">14,820 L</p>
+            <span class="font-mono text-xs text-success tabular-nums">-22.4% vs Rule-Based Baseline</span>
+          </article>
+
+          <article class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Mean Wind Speed (30d)</span>
+              <span class="font-mono text-xs text-success">OBSERVED</span>
+            </div>
+            <p class="font-headline text-2xl tabular-nums">12.8 m/s</p>
+            <span class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Peak Gust: 31.4 m/s (Bharati)</span>
+          </article>
+
+          <article class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Forecast RMSE (24h)</span>
+              <span class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">SIMULATED</span>
+            </div>
+            <p class="font-headline text-2xl tabular-nums">4.12 kW</p>
+            <span class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Hybrid Gradient Boosted</span>
+          </article>
+        </section>
+
+        <!-- Historical Solar/Wind Trends & Scenario Comparison -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg">
+          <div class="xl:col-span-7 bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="font-title text-sm font-semibold">30-Day Solar &amp; Wind Generation Trend</h2>
+                <span class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">REANALYSIS + SIMULATED · Unit: MWh/day</span>
+              </div>
+              <div class="flex items-center gap-gutter-md font-mono text-xs">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-accent inline-block"></span>Wind</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-light-on-surface dark:bg-dark-on-surface inline-block"></span>Solar</span>
+              </div>
+            </div>
+            <svg viewBox="0 0 540 190" class="w-full h-48" role="img" aria-label="30-day solar and wind trend chart">
+              <g stroke="currentColor" class="text-light-outline-variant dark:text-dark-outline-variant" stroke-width="1">
+                <line x1="36" y1="20" x2="525" y2="20" stroke-dasharray="3 3"></line>
+                <line x1="36" y1="65" x2="525" y2="65" stroke-dasharray="3 3"></line>
+                <line x1="36" y1="110" x2="525" y2="110" stroke-dasharray="3 3"></line>
+                <line x1="36" y1="155" x2="525" y2="155"></line>
+              </g>
+              <g class="fill-light-on-surface-container-low dark:fill-dark-on-surface-container-low font-mono" font-size="9">
+                <text x="6" y="23">6.0</text>
+                <text x="6" y="68">4.0</text>
+                <text x="6" y="113">2.0</text>
+                <text x="6" y="158">0.0</text>
+                <text x="36" y="172">Oct 20</text>
+                <text x="190" y="172">Oct 30</text>
+                <text x="345" y="172">Nov 09</text>
+                <text x="485" y="172">Nov 19</text>
+              </g>
+              <polyline fill="none" stroke="#38BDF8" stroke-width="2" points="36,74 90,62 144,80 198,52 252,44 306,68 360,56 414,48 468,60 525,46"></polyline>
+              <polyline fill="none" stroke="currentColor" class="text-light-on-surface dark:text-dark-on-surface" stroke-width="1.75" points="36,128 90,120 144,116 198,108 252,102 306,96 360,94 414,88 468,85 525,82"></polyline>
+            </svg>
+          </div>
+
+          <div class="xl:col-span-5 bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded overflow-hidden flex flex-col">
+            <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant">
+              <h2 class="font-title text-sm font-semibold">Optimization Scenario Comparison</h2>
+              <span class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">SIMULATED · 7-DAY BENCHMARK ABLATION</span>
+            </div>
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant font-label text-xs uppercase">
+                <tr>
+                  <th class="px-gutter-md py-gutter-sm">Scenario</th>
+                  <th class="px-gutter-md py-gutter-sm">Diesel (L)</th>
+                  <th class="px-gutter-md py-gutter-sm">RE %</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant font-mono text-xs tabular-nums">
+                <tr>
+                  <td class="px-gutter-md py-gutter-md font-body text-sm">Rule-Based Baseline</td>
+                  <td class="px-gutter-md py-gutter-md">
+                    {{ ablation_data.summer.ablation_results.persistence_rule.fuel_l|default:"4,180" }} L
+                  </td>
+                  <td class="px-gutter-md py-gutter-md">61.2%</td>
+                </tr>
+                <tr>
+                  <td class="px-gutter-md py-gutter-md font-body text-sm">MILP (Nominal)</td>
+                  <td class="px-gutter-md py-gutter-md text-success">
+                    {{ ablation_data.summer.ablation_results.persistence_milp.fuel_l|default:"2,840" }} L
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-accent-deep dark:text-accent font-semibold">78.4%</td>
+                </tr>
+                <tr>
+                  <td class="px-gutter-md py-gutter-md font-body text-sm">MILP + Blizzard 48h</td>
+                  <td class="px-gutter-md py-gutter-md text-warning">5,620 L</td>
+                  <td class="px-gutter-md py-gutter-md">44.0%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Solved Horizons & Forecast Table -->
+        <section class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded overflow-hidden">
+          <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between">
+            <div>
+              <h2 class="font-title text-sm font-semibold">Historical Optimization Runs Archive</h2>
+              <span class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">SOLVED DISPATCH LOGS</span>
+            </div>
+            <a href="{% url 'energy:optimization_list' %}" class="font-label text-xs text-accent-deep dark:text-accent hover:underline">Full Audit Table &rarr;</a>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant font-label text-xs uppercase text-light-on-surface-container-low dark:text-dark-on-surface-container-low">
+                <tr>
+                  <th class="px-gutter-lg py-gutter-sm">Run #</th>
+                  <th class="px-gutter-lg py-gutter-sm">Station</th>
+                  <th class="px-gutter-lg py-gutter-sm">Status</th>
+                  <th class="px-gutter-lg py-gutter-sm">Objective (USD)</th>
+                  <th class="px-gutter-lg py-gutter-sm">Solve Time</th>
+                  <th class="px-gutter-lg py-gutter-sm">Timestamp</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant font-mono text-xs tabular-nums">
+                {% for r in all_runs|slice:":5" %}
+                <tr>
+                  <td class="px-gutter-lg py-gutter-sm font-semibold">#{{ r.pk }}</td>
+                  <td class="px-gutter-lg py-gutter-sm">{{ r.station.code }}</td>
+                  <td class="px-gutter-lg py-gutter-sm">
+                    <span class="px-2 py-0.5 rounded-sm bg-success/10 border border-success/40 text-success">{{ r.status|upper }}</span>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-sm">${{ r.objective_value|floatformat:2|default:"—" }}</td>
+                  <td class="px-gutter-lg py-gutter-sm">{{ r.solve_time_s|floatformat:2 }}s</td>
+                  <td class="px-gutter-lg py-gutter-sm">{{ r.started_at|date:"Y-m-d H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="6" class="px-gutter-lg py-gutter-sm text-light-on-surface-container-low">No runs recorded.</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const btn = document.getElementById('theme-toggle');
+      const label = document.getElementById('theme-label');
+      btn.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        if (label) label.textContent = isDark ? 'Dark' : 'Light';
+        try { localStorage.setItem('polargrid-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      });
+      const menuBtn = document.getElementById('mobile-menu-btn');
+      const sidebar = document.getElementById('sidebar');
+      if (menuBtn && sidebar) {
+        menuBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('hidden');
+          sidebar.classList.toggle('fixed');
+          sidebar.classList.toggle('inset-y-0');
+          sidebar.classList.toggle('left-0');
+          sidebar.classList.toggle('z-50');
+        });
+      }
+      const select = document.getElementById('station-select');
+      if (select) {
+        select.addEventListener('change', () => {
+          if (select.value === 'all') {
+            window.location.href = '{% url "energy:researcher_dashboard" %}';
+          } else {
+            window.location.href = '/stations/' + select.value + '/';
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

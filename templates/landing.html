@@ -1,0 +1,1935 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>POLARGRID — Antarctic &amp; Arctic Energy Management</title>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@300;400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --accent: #38BDF8;
+      --accent-deep: #0284C7;
+      --accent-glow: rgba(56, 189, 248, 0.28);
+      --gold: #F59E0B;
+      --green: #22C55E;
+      --white: #F8FAFC;
+      --dim: rgba(241, 245, 249, 0.72);
+      --muted: rgba(241, 245, 249, 0.45);
+      --card-w: 240px;
+      --card-h: 360px;
+      --bg-dark: #05080C;
+      --surface-dark: #0B1017;
+      --surface-container: #101620;
+      --border-dark: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(56, 189, 248, 0.28);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+      overflow-y: auto;
+      font-family: 'Instrument Sans', sans-serif;
+      background: var(--bg-dark);
+      color: var(--white);
+    }
+
+    /* ─── BACKGROUND POLAR GRID & AURORA GLOWS ────────── */
+    .bg-polar-mesh {
+      background-image: 
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(56, 189, 248, 0.15), transparent 70%),
+        linear-gradient(rgba(56, 189, 248, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 48px 48px, 48px 48px;
+    }
+
+    .aurora-glow-1 {
+      position: absolute;
+      top: 15%;
+      right: -10%;
+      width: 650px;
+      height: 650px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.10) 0%, rgba(2, 132, 199, 0.04) 50%, transparent 75%);
+      pointer-events: none;
+      filter: blur(60px);
+      z-index: 0;
+    }
+
+    .aurora-glow-2 {
+      position: absolute;
+      bottom: 20%;
+      left: -12%;
+      width: 700px;
+      height: 700px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.08) 0%, rgba(15, 23, 42, 0) 70%);
+      pointer-events: none;
+      filter: blur(80px);
+      z-index: 0;
+    }
+
+    /* ─── INITIAL LOAD KEYFRAME ANIMATIONS (SLOW MOTION) ─ */
+    @keyframes slowFadeInDown {
+      0% {
+        opacity: 0;
+        transform: translateY(-24px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slowFadeInUp {
+      0% {
+        opacity: 0;
+        transform: translateY(32px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slowScaleIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.92) translateY(24px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    /* Staggered Hero Elements on Page Load */
+    .hero-load-nav {
+      animation: slowFadeInDown 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+    }
+    .hero-load-tag {
+      animation: slowFadeInUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
+    }
+    .hero-load-title {
+      animation: slowFadeInUp 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both;
+    }
+    .hero-load-desc {
+      animation: slowFadeInUp 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.75s both;
+    }
+    .hero-load-actions {
+      animation: slowFadeInUp 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.95s both;
+    }
+    .hero-load-card-0 {
+      animation: slowScaleIn 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.6s both;
+    }
+    .hero-load-card-1 {
+      animation: slowScaleIn 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.85s both;
+    }
+    .hero-load-card-2 {
+      animation: slowScaleIn 1.3s cubic-bezier(0.16, 1, 0.3, 1) 1.1s both;
+    }
+    .hero-load-ctrl {
+      animation: slowFadeInUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) 1.25s both;
+    }
+    .hero-load-bar {
+      animation: slowFadeInUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) 1.45s both;
+    }
+
+    /* ─── SCROLL REVEAL ANIMATIONS (SLOW MOTION BOTTOM UP) */
+    .reveal {
+      opacity: 0;
+      transform: translateY(48px);
+      transition: opacity 1.15s cubic-bezier(0.16, 1, 0.3, 1), transform 1.15s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Staggered Children Delays */
+    .stagger-1 { transition-delay: 0.08s; }
+    .stagger-2 { transition-delay: 0.22s; }
+    .stagger-3 { transition-delay: 0.36s; }
+    .stagger-4 { transition-delay: 0.50s; }
+    .stagger-5 { transition-delay: 0.64s; }
+
+    /* ═════════════════════════════════════════════════════ */
+    /* 1. HERO SCREEN (FIRST PART)                           */
+    /* ═════════════════════════════════════════════════════ */
+    .hero-screen {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      background: #020406;
+      /* Generous breathing room below the first part */
+      margin-bottom: 84px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+    }
+
+    /* Background Scenes with Crossfade */
+    .scenes {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .scene {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center center;
+      opacity: 0;
+      transition: opacity 1.3s cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: opacity;
+    }
+    .scene.active { opacity: 1; }
+
+    .scene::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        105deg,
+        rgba(2, 5, 8, 0.90) 0%,
+        rgba(2, 5, 8, 0.74) 42%,
+        rgba(2, 5, 8, 0.42) 75%,
+        rgba(2, 5, 8, 0.26) 100%
+      );
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(to top, rgba(5, 8, 12, 0.96) 0%, transparent 28%),
+                  linear-gradient(to bottom, rgba(5, 8, 12, 0.65) 0%, transparent 20%);
+    }
+
+    /* Real Station Backgrounds with proper positioning */
+    .scene-0 {
+      background-image: url('{% static "images/bharati_station.jpg" %}');
+      background-position: center center;
+    }
+    .scene-1 {
+      background-image: url('{% static "images/maitri_station.jpg" %}');
+      background-position: center bottom;
+    }
+    .scene-2 {
+      background-image: url('{% static "images/himadri_station.jpg" %}');
+      background-position: center center;
+    }
+
+    /* Hero Shell */
+    .hero-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Nav */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 48px;
+      flex-shrink: 0;
+    }
+
+    .nav-brand {
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: inherit;
+    }
+    .nav-brand-title {
+      font-family: 'Alata', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      color: var(--white);
+      line-height: 1;
+    }
+    .nav-brand-sub {
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 1.8px;
+      color: var(--accent);
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--dim);
+      text-decoration: none;
+      transition: color 0.2s;
+      position: relative;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--white);
+    }
+    .nav-links a.active::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 1px;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .btn-signin {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 4px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+    .btn-signin:hover {
+      background: var(--accent);
+      color: #05080D;
+      border-color: var(--accent);
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+
+    /* Hero Content Area */
+    .hero-content {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      padding: 0 48px;
+      gap: 32px;
+      min-height: 0;
+    }
+
+    .hero-left {
+      flex: 0 0 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .hero-location {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hero-location-bar {
+      width: 28px;
+      height: 2px;
+      background: var(--accent);
+    }
+    .hero-location-label {
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .hero-title {
+      font-family: 'Alata', sans-serif;
+      font-size: clamp(48px, 5.5vw, 76px);
+      line-height: 1.0;
+      letter-spacing: -0.5px;
+      color: var(--white);
+      text-transform: uppercase;
+    }
+
+    .hero-desc {
+      max-width: 420px;
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--dim);
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 6px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 26px;
+      background: var(--accent);
+      border: none;
+      border-radius: 4px;
+      color: #06131D;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.25s;
+    }
+    .btn-primary:hover {
+      background: #7DD3FC;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.45);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      color: var(--white);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.25s;
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.4);
+      transform: translateY(-1px);
+    }
+
+    /* Right 3-Card Chooser */
+    .hero-carousel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 22px;
+      min-width: 0;
+      padding-left: 20px;
+    }
+
+    .cards-track {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .station-card {
+      position: relative;
+      flex-shrink: 0;
+      width: var(--card-w);
+      height: var(--card-h);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .station-card.focused {
+      width: calc(var(--card-w) * 1.35);
+      height: calc(var(--card-h) * 1.08);
+      transform: translateY(-8px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), 0 0 0 2px var(--accent);
+      border-color: var(--accent);
+    }
+
+    .card-photo {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center center;
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .station-card:hover .card-photo {
+      transform: scale(1.06);
+    }
+
+    .card-shade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(3, 6, 10, 0.94) 0%, rgba(3, 6, 10, 0.35) 50%, rgba(3, 6, 10, 0.05) 100%);
+    }
+
+    .card-meta {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 20px 18px;
+    }
+
+    .card-region {
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .card-name {
+      font-family: 'Alata', sans-serif;
+      font-size: 19px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--white);
+      line-height: 1.15;
+    }
+
+    .card-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 4px 10px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 4px;
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.8px;
+      color: var(--accent);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: all 0.3s 0.1s;
+    }
+    .station-card.focused .card-pill {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22C55E;
+    }
+
+    /* Carousel Controls */
+    .carousel-bar {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      align-self: flex-start;
+      padding-left: 8px;
+    }
+
+    .ctrl-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .ctrl-circle:hover {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: var(--accent);
+      transform: scale(1.05);
+    }
+
+    .carousel-progress {
+      width: 140px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.15);
+      position: relative;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 33.33%;
+      background: var(--accent);
+      border-radius: 2px;
+      transition: left 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .slide-num {
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--dim);
+      font-weight: 600;
+    }
+
+    /* Bottom Hero Status Bar */
+    .hero-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 48px 24px;
+      flex-shrink: 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(3, 6, 10, 0.72);
+      backdrop-filter: blur(12px);
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .status-stat {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .live-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22C55E;
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.8);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.25); }
+    }
+    .stat-title {
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .stat-val {
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .scroll-hint {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent);
+      font-size: 12px;
+      font-family: 'Spline Sans Mono', monospace;
+      text-decoration: none;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-weight: 600;
+      padding: 7px 16px;
+      border-radius: 20px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      transition: all 0.25s;
+    }
+    .scroll-hint:hover {
+      background: var(--accent);
+      color: #030609;
+      transform: translateY(2px);
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+    .scroll-hint span.material-symbols-outlined {
+      animation: bounce 1.8s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(4px); }
+    }
+
+
+    /* ═════════════════════════════════════════════════════ */
+    /* 2. SCROLLABLE CONTENT SECTIONS                        */
+    /* ═════════════════════════════════════════════════════ */
+    .section-wrap {
+      padding: 96px 48px;
+      max-width: 1280px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-header {
+      margin-bottom: 48px;
+    }
+    .section-tag {
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: inline-block;
+      padding: 3px 10px;
+      background: rgba(56, 189, 248, 0.1);
+      border-radius: 4px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    .section-heading {
+      font-family: 'Alata', sans-serif;
+      font-size: clamp(34px, 4vw, 44px);
+      letter-spacing: -0.5px;
+      color: var(--white);
+      line-height: 1.15;
+    }
+    .section-subheading {
+      font-size: 16px;
+      color: var(--dim);
+      max-width: 720px;
+      margin-top: 14px;
+      line-height: 1.65;
+    }
+
+    /* ─── STREAMLINED & HIGHLIGHTED WHAT IS POLARGRID ──── */
+    .what-highlight-box {
+      background: linear-gradient(135deg, rgba(11, 16, 23, 0.92) 0%, rgba(16, 22, 32, 0.92) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 44px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 32px rgba(56, 189, 248, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+    .what-highlight-box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+
+    .what-core-statement {
+      font-family: 'Alata', sans-serif;
+      font-size: 24px;
+      line-height: 1.45;
+      color: var(--white);
+      margin-bottom: 14px;
+    }
+    .what-core-statement span {
+      color: var(--accent);
+    }
+
+    .what-short-desc {
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--dim);
+      max-width: 860px;
+      margin-bottom: 32px;
+    }
+
+    /* Highlighted 4-Card Chips */
+    .highlight-chips-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .highlight-chip {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: all 0.3s;
+    }
+    .highlight-chip:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.06);
+      transform: translateY(-3px);
+    }
+    .chip-metric {
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .chip-title {
+      font-family: 'Alata', sans-serif;
+      font-size: 15px;
+      color: var(--white);
+    }
+    .chip-sub {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ─── HOW IT WORKS PIPELINE ────────────────────────── */
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 20px;
+    }
+    .pipeline-step {
+      background: var(--surface-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 12px;
+      padding: 26px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: all 0.3s;
+    }
+    .pipeline-step:hover {
+      border-color: var(--accent);
+      transform: translateY(-5px);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+    }
+    .step-badge {
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .step-title {
+      font-family: 'Alata', sans-serif;
+      font-size: 16px;
+      color: var(--white);
+      line-height: 1.3;
+    }
+    .step-desc {
+      font-size: 12px;
+      color: var(--dim);
+      line-height: 1.6;
+    }
+
+    /* ─── STATIONS GRID ────────────────────────────────── */
+    .stations-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+    .station-detail-card {
+      background: var(--surface-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .station-detail-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-6px);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.7);
+    }
+    .station-detail-img {
+      position: relative;
+      height: 230px;
+      overflow: hidden;
+      background: #000;
+    }
+    .station-detail-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .station-detail-card:hover .station-detail-img img {
+      transform: scale(1.06);
+    }
+    .station-img-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, var(--surface-dark) 0%, transparent 60%);
+    }
+    .station-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 1px;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: rgba(3, 6, 10, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+    }
+    .badge-ant { color: #38BDF8; border-color: rgba(56, 189, 248, 0.4); }
+    .badge-arc { color: #F59E0B; border-color: rgba(245, 158, 11, 0.4); }
+
+    .station-body {
+      padding: 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .station-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .station-name-text {
+      font-family: 'Alata', sans-serif;
+      font-size: 20px;
+      letter-spacing: 0.5px;
+      color: var(--white);
+    }
+    .station-code-tag {
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.1);
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+    .station-loc {
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .station-summary {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--dim);
+      margin-bottom: 20px;
+    }
+    .station-specs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      margin-bottom: 20px;
+    }
+    .spec-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .spec-key {
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .spec-val {
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--white);
+    }
+    .station-card-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      text-decoration: none;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent);
+      transition: all 0.25s;
+    }
+    .station-card-btn:hover {
+      background: var(--accent);
+      color: #05080D;
+    }
+
+    /* ─── ROLES GRID ───────────────────────────────────── */
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .role-card {
+      background: var(--surface-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 12px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: all 0.35s;
+    }
+    .role-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-5px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+    }
+    .role-badge {
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .role-title {
+      font-family: 'Alata', sans-serif;
+      font-size: 20px;
+      color: var(--white);
+    }
+    .role-desc {
+      font-size: 13px;
+      color: var(--dim);
+      line-height: 1.6;
+    }
+    .role-creds {
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .role-btn {
+      margin-top: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--white);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: all 0.25s;
+    }
+    .role-btn:hover {
+      background: var(--accent);
+      color: #05080D;
+      border-color: var(--accent);
+    }
+
+    /* ─── FAQ GRID ─────────────────────────────────────── */
+    .faq-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .faq-item {
+      background: var(--surface-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 10px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all 0.3s;
+    }
+    .faq-item:hover {
+      border-color: rgba(56, 189, 248, 0.3);
+      transform: translateY(-3px);
+    }
+    .faq-q {
+      font-family: 'Alata', sans-serif;
+      font-size: 16px;
+      color: var(--white);
+    }
+    .faq-a {
+      font-size: 13px;
+      color: var(--dim);
+      line-height: 1.65;
+    }
+
+    /* ─── CTA SECTION ──────────────────────────────────── */
+    .cta-card {
+      background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.18) 0%, rgba(11, 16, 23, 0.95) 75%);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 64px 32px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    /* ─── FOOTER ───────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border-dark);
+      padding: 48px;
+      background: #020406;
+      position: relative;
+      z-index: 2;
+    }
+    .footer-content {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+    .footer-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .footer-brand-title {
+      font-family: 'Alata', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--white);
+    }
+    .footer-brand-sub {
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 1.2px;
+    }
+    .footer-links {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+    .footer-links a {
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--dim);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .stations-grid { grid-template-columns: 1fr; }
+      .pipeline-grid { grid-template-columns: 1fr; }
+      .highlight-chips-grid { grid-template-columns: 1fr 1fr; }
+      .roles-grid { grid-template-columns: 1fr; }
+      .faq-grid { grid-template-columns: 1fr; }
+      .hero-content { flex-direction: column; align-items: flex-start; padding: 24px 24px 0; gap: 32px; }
+      .hero-left { flex: none; width: 100%; }
+      .hero-carousel { align-items: flex-start; padding-left: 0; width: 100%; }
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+      .hero-bottom { padding: 16px 24px; flex-wrap: wrap; gap: 14px; }
+      .section-wrap { padding: 64px 24px; }
+      footer { padding: 32px 24px; }
+    }
+  </style>
+</head>
+<body class="bg-polar-mesh">
+
+  <!-- Ambient Aurora Orbs -->
+  <div class="aurora-glow-1"></div>
+  <div class="aurora-glow-2"></div>
+
+  <!-- ═════════════════════════════════════════════════════════════════ -->
+  <!-- 1. HERO SCREEN (FIRST PART: 3 CHOOSEABLE POLAR STATIONS)          -->
+  <!-- ═════════════════════════════════════════════════════════════════ -->
+  <header class="hero-screen" id="hero">
+    
+    <!-- Crossfade Backgrounds with REAL User-Uploaded Photos -->
+    <div class="scenes">
+      <!-- 0: Bharati -->
+      <div class="scene scene-0 active"></div>
+      <!-- 1: Maitri -->
+      <div class="scene scene-1"></div>
+      <!-- 2: Himadri -->
+      <div class="scene scene-2"></div>
+    </div>
+    <div class="vignette"></div>
+
+    <div class="hero-shell">
+      
+      <!-- Top Minimal Nav (Sequential Fade-In) -->
+      <nav class="hero-load-nav">
+        <a href="#hero" class="nav-brand">
+          <span class="nav-brand-title">POLARGRID</span>
+          <span class="nav-brand-sub">ANTARCTIC &amp; ARCTIC EMS</span>
+        </a>
+
+        <ul class="nav-links">
+          <li><a href="#hero" class="active">Home</a></li>
+          <li><a href="#what-is-polargrid">What is POLARGRID</a></li>
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#stations">Stations</a></li>
+          <li><a href="#access-roles">Access Roles</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <a href="{% url 'accounts:login' %}" class="btn-signin">
+            Sign In
+            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+          </a>
+        </div>
+      </nav>
+
+      <!-- Hero Main Area (Sequential Fade-In) -->
+      <div class="hero-content">
+        
+        <!-- Left Hero Copy -->
+        <div class="hero-left">
+          <div class="hero-location hero-load-tag">
+            <div class="hero-location-bar"></div>
+            <span class="hero-location-label" id="heroLocation">Antarctica — Bharati Station</span>
+          </div>
+
+          <h1 class="hero-title hero-load-title" id="heroTitle">BHARATI<br>STATION</h1>
+
+          <p class="hero-desc hero-load-desc" id="heroDesc">
+            India's third permanent Antarctic station in the Larsemann Hills (69°S). Aerodynamic containerized facility with state-of-the-art hybrid microgrid, automated heat recovery, and katabatic wind defense.
+          </p>
+
+          <div class="hero-actions hero-load-actions">
+            <a href="{% url 'accounts:login' %}" class="btn-primary">
+              <span class="material-symbols-outlined text-[16px]">login</span>
+              Access Microgrid
+            </a>
+            <a href="#what-is-polargrid" class="btn-secondary">
+              What is POLARGRID?
+              <span class="material-symbols-outlined text-[16px]">expand_more</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right 3-Card Interactive Chooser (Sequential Fade-In) -->
+        <div class="hero-carousel">
+          <div class="cards-track" id="cardsTrack">
+
+            <!-- Card 0: Bharati Station -->
+            <div class="station-card focused hero-load-card-0" data-index="0" onclick="selectStation(0)">
+              <div class="card-photo" style="background-image:url('{% static "images/bharati_station.jpg" %}');"></div>
+              <div class="card-shade"></div>
+              <div class="card-meta">
+                <div class="card-region">Antarctica · 69°S, 76°E</div>
+                <div class="card-name">BHARATI<br>STATION</div>
+                <div class="card-pill"><span class="pill-dot"></span> Active · 0.8 MW Modern</div>
+              </div>
+            </div>
+
+            <!-- Card 1: Maitri Station -->
+            <div class="station-card hero-load-card-1" data-index="1" onclick="selectStation(1)">
+              <div class="card-photo" style="background-image:url('{% static "images/maitri_station.jpg" %}'); background-position: center bottom;"></div>
+              <div class="card-shade"></div>
+              <div class="card-meta">
+                <div class="card-region">Antarctica · 70°S, 11°E</div>
+                <div class="card-name">MAITRI<br>STATION</div>
+                <div class="card-pill"><span class="pill-dot"></span> Active · 1.2 MW Hybrid</div>
+              </div>
+            </div>
+
+            <!-- Card 2: Himadri Station -->
+            <div class="station-card hero-load-card-2" data-index="2" onclick="selectStation(2)">
+              <div class="card-photo" style="background-image:url('{% static "images/himadri_station.jpg" %}');"></div>
+              <div class="card-shade"></div>
+              <div class="card-meta">
+                <div class="card-region">Arctic · 78°N, Svalbard</div>
+                <div class="card-name">HIMADRI<br>STATION</div>
+                <div class="card-pill"><span class="pill-dot"></span> Active · 0.6 MW Arctic</div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Carousel Controls -->
+          <div class="carousel-bar hero-load-ctrl">
+            <button class="ctrl-circle" onclick="prevStation()" aria-label="Previous station">
+              <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+            </button>
+            <div class="carousel-progress">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <button class="ctrl-circle" onclick="nextStation()" aria-label="Next station">
+              <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+            </button>
+            <span class="slide-num" id="slideNum">01 / 03</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Hero Bottom Status Bar (Sequential Fade-In) -->
+      <div class="hero-bottom hero-load-bar">
+        <div class="status-group">
+          <div class="status-stat">
+            <div class="live-pulse"></div>
+            <span class="stat-title">Fleet Online</span>
+            <span class="stat-val">3 / 3 Stations</span>
+          </div>
+          <div class="status-stat">
+            <span class="stat-title">Total Capacity</span>
+            <span class="stat-val">2.6 MW Combined</span>
+          </div>
+          <div class="status-stat">
+            <span class="stat-title">MILP AI Dispatch</span>
+            <span class="stat-val">Active (5-Min Interval)</span>
+          </div>
+          <div class="status-stat">
+            <span class="stat-title">UTC Time</span>
+            <span class="stat-val" id="liveUtcClock">--:--:-- UTC</span>
+          </div>
+        </div>
+
+        <a href="#what-is-polargrid" class="scroll-hint">
+          <span>Explore POLARGRID Details Below</span>
+          <span class="material-symbols-outlined text-[18px]">south</span>
+        </a>
+      </div>
+
+    </div>
+  </header>
+
+
+  <!-- ═════════════════════════════════════════════════════════════════ -->
+  <!-- 2. WHAT IS POLARGRID (STREAMLINED & HIGHLIGHTED)                  -->
+  <!-- ═════════════════════════════════════════════════════════════════ -->
+  <section id="what-is-polargrid" class="section-wrap">
+    <div class="section-header reveal">
+      <span class="section-tag">Core Mission</span>
+      <h2 class="section-heading">What is POLARGRID?</h2>
+    </div>
+
+    <!-- Highlighted Minimal Box -->
+    <div class="what-highlight-box reveal stagger-1">
+      <h3 class="what-core-statement">
+        AI-driven Smart Microgrid Energy Management System powering India's permanent research bases across <span>Antarctica</span> and the <span>Arctic</span>.
+      </h3>
+      <p class="what-short-desc">
+        Developed under the Ministry of Earth Sciences (MoES) and NCPOR, POLARGRID autonomously balances solar PV, wind turbines, cold-climate batteries, and synchronized generators — ensuring zero-blackout survival in -40°C blizzards and cutting polar diesel fuel shipments by over 30%.
+      </p>
+
+      <!-- 4 Highlighted Metric Chips -->
+      <div class="highlight-chips-grid">
+        <div class="highlight-chip reveal stagger-2">
+          <span class="chip-metric">100%</span>
+          <span class="chip-title">Life-Support Uptime</span>
+          <span class="chip-sub">Habitat heat, oxygen, and satellite communications never shed.</span>
+        </div>
+
+        <div class="highlight-chip reveal stagger-3">
+          <span class="chip-metric">&gt; 32%</span>
+          <span class="chip-title">Diesel Fuel Cut</span>
+          <span class="chip-sub">AI predictive dispatch minimizes expensive polar cargo fuel burn.</span>
+        </div>
+
+        <div class="highlight-chip reveal stagger-4">
+          <span class="chip-metric">-40°C</span>
+          <span class="chip-title">Thermal Shield</span>
+          <span class="chip-sub">Active hydronic battery jackets protect lithium from freezing.</span>
+        </div>
+
+        <div class="highlight-chip reveal stagger-5">
+          <span class="chip-metric">&lt; 100ms</span>
+          <span class="chip-title">Autonomous Fallback</span>
+          <span class="chip-sub">Air-gapped edge microcontrollers maintain power if satellites disconnect.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═════════════════════════════════════════════════════════════════ -->
+  <!-- 3. HOW POLARGRID WORKS SECTION (#how-it-works)                    -->
+  <!-- ═════════════════════════════════════════════════════════════════ -->
+  <section id="how-it-works" class="section-wrap" style="border-top: 1px solid var(--border-dark);">
+    <div class="section-header reveal">
+      <span class="section-tag">Architecture &amp; Pipeline</span>
+      <h2 class="section-heading">How POLARGRID Works</h2>
+      <p class="section-subheading">
+        An end-to-end autonomous energy control loop from edge IoT sensors to continuous Mixed-Integer Linear Programming (MILP) dispatch and fail-safe trip controllers.
+      </p>
+    </div>
+
+    <div class="pipeline-grid">
+
+      <!-- Step 1 -->
+      <div class="pipeline-step reveal stagger-1">
+        <div class="step-badge">1</div>
+        <h3 class="step-title">Edge Telemetry &amp; Sensing</h3>
+        <p class="step-desc">
+          IoT sensors capture power outputs, battery temperatures, katabatic wind velocity, and solar snow-albedo reflection across the microgrid.
+        </p>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="pipeline-step reveal stagger-2">
+        <div class="step-badge">2</div>
+        <h3 class="step-title">AI Predictive Forecasting</h3>
+        <p class="step-desc">
+          Machine learning models compute 24-hour ahead solar irradiance and wind velocity curves based on polar meteorological trends.
+        </p>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="pipeline-step reveal stagger-3">
+        <div class="step-badge">3</div>
+        <h3 class="step-title">MILP Optimization Engine</h3>
+        <p class="step-desc">
+          Mathematical optimization solves unit commitment schedules every 5 minutes to minimize diesel fuel consumption.
+        </p>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="pipeline-step reveal stagger-4">
+        <div class="step-badge">4</div>
+        <h3 class="step-title">Tiered Load Triage</h3>
+        <p class="step-desc">
+          Intelligent load shed prioritizes critical human life support over scientific experiments during unexpected blizzard drops.
+        </p>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="pipeline-step reveal stagger-5">
+        <div class="step-badge">5</div>
+        <h3 class="step-title">Autonomous Edge Fallback</h3>
+        <p class="step-desc">
+          If satellite telemetry is severed, local deterministic microcontrollers take over within 100ms to prevent grid collapse.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ═════════════════════════════════════════════════════════════════ -->
+  <!-- 4. THE 3 POLAR STATIONS DEEP DIVE (#stations)                     -->
+  <!-- ═════════════════════════════════════════════════════════════════ -->
+  <section id="stations" class="section-wrap" style="border-top: 1px solid var(--border-dark);">
+    <div class="section-header reveal">
+      <span class="section-tag">Polar Research Stations</span>
+      <h2 class="section-heading">India's Outposts Managed by POLARGRID</h2>
+      <p class="section-subheading">
+        Three permanent national scientific facilities across Antarctica and the Arctic equipped with POLARGRID energy automation.
+      </p>
+    </div>
+
+    <div class="stations-grid">
+
+      <!-- Bharati Station Card -->
+      <article class="station-detail-card reveal stagger-1">
+        <div class="station-detail-img">
+          <img src="{% static 'images/bharati_station.jpg' %}" alt="Bharati Research Station, Antarctica">
+          <div class="station-img-overlay"></div>
+          <span class="station-badge badge-ant">Antarctica · 69°S</span>
+        </div>
+        <div class="station-body">
+          <div>
+            <div class="station-title-row">
+              <h3 class="station-name-text">Bharati Research Base</h3>
+              <span class="station-code-tag">BHAR</span>
+            </div>
+            <div class="station-loc">Larsemann Hills, East Antarctica (69°24′S, 76°11′E)</div>
+            <p class="station-summary">
+              Commissioned in 2012 as an architectural marvel. Built from 134 modular prefabricated containers on stilts wrapped in an aerodynamic thermal envelope. Features integrated heat recovery and smart load shedding.
+            </p>
+          </div>
+
+          <div>
+            <div class="station-specs">
+              <div class="spec-item">
+                <span class="spec-key">Installed Cap.</span>
+                <span class="spec-val">800 kW</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-key">Battery Bank</span>
+                <span class="spec-val">450 kWh BESS</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-key">Katabatic Winds</span>
+                <span class="spec-val">Up to 35 m/s</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-key">Operator</span>
+                <span class="spec-val">bharati@polar.com</span>
+              </div>
+            </div>
+
+            <a href="{% url 'accounts:login' %}" class="station-card-btn">
+              <span>Station Desk</span>
+              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Maitri Station Card -->
+      <article class="station-detail-card reveal stagger-2">
+        <div class="station-detail-img">
+          <img src="{% static 'images/maitri_station.jpg' %}" alt="Maitri Research Station, Antarctica" style="object-position: center bottom;">
+          <div class="station-img-overlay"></div>
+          <span class="station-badge badge-ant">Antarctica · 70°S</span>
+        </div>
+        <div class="station-body">
+          <div>
+            <div class="station-title-row">
+              <h3 class="station-name-text">Maitri Research Base</h3>
+              <span class="station-code-tag">MAIT</span>
+            </div>
+            <div class="station-loc">Schirmacher Oasis, Queen Maud Land (70°45′S, 11°44′E)</div>
+            <p class="station-summary">
+              Operating continuously since 1989. Situated on rocky permafrost near Priyadarshini Lake. Equipped with bi-facial solar arrays and wind power paired with synchronized diesel generators to endure blizzards up to 250 km/h.
+            </p>
+          </div>
+
+          <div>
+            <div class="station-specs">
+              <div class="spec-item">
+                <span class="spec-key">Installed Cap.</span>
+                <span class="spec-val">1,200 kW</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-key">Battery Bank</span>
+                <span class="spec-val">600 kWh BESS</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-key">Min Temperature</span>
+                <span class="spec-val">-40°C Winter</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-key">Operator</span>
+                <span class="spec-val">maitri@polar.com</span>
+              </div>
+            </div>
+
+            <a href="{% url 'accounts:login' %}" class="station-card-btn">
+              <span>Station Desk</span>
+              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Himadri Station Card -->
+      <article class="station-detail-card reveal stagger-3">
+        <div class="station-detail-img">
+          <img src="{% static 'images/himadri_station.jpg' %}" alt="Himadri Research Station, Svalbard Arctic">
+          <div class="station-img-overlay"></div>
+          <span class="station-badge badge-arc">Arctic · 78°N, Svalbard</span>
+        </div>
+        <div class="station-body">
+          <div>
+            <div class="station-title-row">
+              <h3 class="station-name-text">Himadri Arctic Base</h3>
+              <span class="station-code-tag">HIMA</span>
+            </div>
+            <div class="station-loc">Ny-Ålesund, Spitsbergen, Svalbard (78°55′N, 11°56′E)</div>
+            <p class="station-summary">
+              India's Arctic research base established in 2008 in the international science village of Ny-Ålesund. Handles 120+ days of uninterrupted polar night darkness with specialized thermal-electric microgrid controls.
+            </p>
+          </div>
+
+          <div>
+            <div class="station-specs">
+              <div class="spec-item">
+                <span class="spec-key">Installed Cap.</span>
+                <span class="spec-val">600 kW</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-key">Battery Bank</span>
+                <span class="spec-val">300 kWh BESS</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-key">Polar Night</span>
+                <span class="spec-val">120+ Days Darkness</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-key">Operator</span>
+                <span class="spec-val">himadri@polar.com</span>
+              </div>
+            </div>
+
+            <a href="{% url 'accounts:login' %}" class="station-card-btn">
+              <span>Station Desk</span>
+              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+
+  <!-- ═════════════════════════════════════════════════════════════════ -->
+  <!-- 5. ROLE-BASED ACCESS & COMMAND WORKFLOW (#access-roles)           -->
+  <!-- ═════════════════════════════════════════════════════════════════ -->
+  <section id="access-roles" class="section-wrap" style="border-top: 1px solid var(--border-dark);">
+    <div class="section-header reveal">
+      <span class="section-tag">Role-Based Access Control</span>
+      <h2 class="section-heading">Platform Access Tiers</h2>
+      <p class="section-subheading">
+        POLARGRID enforces strict role-based separation at the backend level. Users automatically route to their authorized environment with zero manual role selection required.
+      </p>
+    </div>
+
+    <div class="roles-grid">
+
+      <!-- Administrator -->
+      <div class="role-card reveal stagger-1">
+        <span class="role-badge">Tier 1 · Full Command</span>
+        <h3 class="role-title">Platform Administrator</h3>
+        <p class="role-desc">
+          Complete fleet oversight across Maitri, Bharati, and Himadri. Can assign operators to stations, activate or deactivate accounts, trigger fleet optimization, and monitor DevOps.
+        </p>
+        <div class="role-creds">
+          <div><strong style="color:var(--white);">Email:</strong> admin@polar.com</div>
+          <div><strong style="color:var(--white);">Access:</strong> All Stations &amp; User Mgmt</div>
+        </div>
+        <a href="{% url 'accounts:login' %}" class="role-btn">
+          Sign In as Admin
+        </a>
+      </div>
+
+      <!-- Station Operator -->
+      <div class="role-card reveal stagger-2">
+        <span class="role-badge">Tier 2 · Outpost Command</span>
+        <h3 class="role-title">Station Operators</h3>
+        <p class="role-desc">
+          Strictly bound to their assigned research station. Live generator dispatch, battery telemetry, manual load tripping, and local MILP solver execution. Access to other stations is strictly blocked.
+        </p>
+        <div class="role-creds">
+          <div><strong style="color:var(--white);">Maitri:</strong> maitri@polar.com</div>
+          <div><strong style="color:var(--white);">Bharati:</strong> bharati@polar.com</div>
+          <div><strong style="color:var(--white);">Himadri:</strong> himadri@polar.com</div>
+        </div>
+        <a href="{% url 'accounts:login' %}" class="role-btn">
+          Sign In as Operator
+        </a>
+      </div>
+
+      <!-- Researcher -->
+      <div class="role-card reveal stagger-3">
+        <span class="role-badge">Tier 3 · Scientific Analytics</span>
+        <h3 class="role-title">Scientific Researchers</h3>
+        <p class="role-desc">
+          Read-only access across all stations for historical comparison, energy demand trends, weather correlation, and carbon audit reporting. Supports Google SSO for approved polar domains.
+        </p>
+        <div class="role-creds">
+          <div><strong style="color:var(--white);">Email:</strong> researcher@polar.com</div>
+          <div><strong style="color:var(--white);">Access:</strong> Read-Only Fleet Telemetry</div>
+        </div>
+        <a href="{% url 'accounts:login' %}" class="role-btn">
+          Sign In as Researcher
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ═════════════════════════════════════════════════════════════════ -->
+  <!-- 6. FREQUENTLY ASKED QUESTIONS (#faq)                              -->
+  <!-- ═════════════════════════════════════════════════════════════════ -->
+  <section class="section-wrap" style="border-top: 1px solid var(--border-dark);">
+    <div class="section-header reveal">
+      <span class="section-tag">Frequently Asked Questions</span>
+      <h2 class="section-heading">Operating in Polar Extremes</h2>
+      <p class="section-subheading">
+        Key details on how POLARGRID sustains microgrid operations through harsh polar realities.
+      </p>
+    </div>
+
+    <div class="faq-grid">
+      <div class="faq-item reveal stagger-1">
+        <h4 class="faq-q">How does POLARGRID manage 120 days of polar night at Himadri?</h4>
+        <p class="faq-a">
+          During the Arctic polar night, solar PV is completely inactive. POLARGRID transitions into wind-priority and thermal-electric cogeneration mode, balancing high-density cold wind harvesting with synchronized low-emission diesel cycles to preserve battery health.
+        </p>
+      </div>
+
+      <div class="faq-item reveal stagger-2">
+        <h4 class="faq-q">How are lithium batteries protected from freezing at -40°C?</h4>
+        <p class="faq-a">
+          Charging lithium cells below 0°C causes catastrophic lithium plating and permanent failure. POLARGRID interfaces with hydronic heating jackets to heat battery containers to a safe +15°C before permitting high-rate charge currents.
+        </p>
+      </div>
+
+      <div class="faq-item reveal stagger-3">
+        <h4 class="faq-q">Can an operator accidentally access or disrupt another station?</h4>
+        <p class="faq-a">
+          No. Station access is enforced in Django backend view decorators and database queries. An operator assigned to Maitri who manually enters a Bharati URL is immediately blocked and redirected to their own outpost.
+        </p>
+      </div>
+
+      <div class="faq-item reveal stagger-4">
+        <h4 class="faq-q">What happens if the satellite link to India is cut off?</h4>
+        <p class="faq-a">
+          POLARGRID is designed for air-gapped resilience. Each outpost maintains local edge databases and a deterministic rule engine that runs autonomously even during extended satellite blackout periods.
+        </p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═════════════════════════════════════════════════════════════════ -->
+  <!-- 7. CALL TO ACTION                                                 -->
+  <!-- ═════════════════════════════════════════════════════════════════ -->
+  <section class="section-wrap" style="padding-top: 32px; padding-bottom: 96px;">
+    <div class="cta-card reveal">
+      <span class="section-tag" style="margin: 0;">Operational Polar Microgrid</span>
+      <h2 style="font-family:'Alata',sans-serif; font-size:36px; color:var(--white); max-width:640px;">
+        Access India's Polar Energy Management System
+      </h2>
+      <p style="font-size:15px; color:var(--dim); max-width:580px; line-height:1.65;">
+        Sign in with your administrator, station operator, or researcher credentials to monitor telemetry and run AI microgrid optimizations.
+      </p>
+      <div style="display:flex; gap:16px; margin-top:8px; flex-wrap:wrap; justify-content:center;">
+        <a href="{% url 'accounts:login' %}" class="btn-primary" style="padding:14px 32px;">
+          <span class="material-symbols-outlined text-[18px]">lock_open</span>
+          Sign In to POLARGRID
+        </a>
+        <a href="/health/" target="_blank" class="btn-secondary" style="padding:14px 24px;">
+          <span class="material-symbols-outlined text-[18px]">monitor_heart</span>
+          System Health Check
+        </a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═════════════════════════════════════════════════════════════════ -->
+  <!-- 8. FOOTER (Clean POLARGRID text, no logo)                         -->
+  <!-- ═════════════════════════════════════════════════════════════════ -->
+  <footer class="reveal">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <span class="footer-brand-title">POLARGRID</span>
+        <span class="footer-brand-sub">Ministry of Earth Sciences (MoES) · National Centre for Polar &amp; Ocean Research (NCPOR)</span>
+      </div>
+
+      <ul class="footer-links">
+        <li><a href="#hero">Top</a></li>
+        <li><a href="#what-is-polargrid">What is POLARGRID</a></li>
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#stations">Stations</a></li>
+        <li><a href="#access-roles">Roles</a></li>
+        <li><a href="{% url 'accounts:login' %}">Sign In</a></li>
+        <li><a href="/health/" target="_blank">Health API</a></li>
+      </ul>
+    </div>
+  </footer>
+
+
+  <!-- ═════════════════════════════════════════════════════════════════ -->
+  <!-- SCRIPT: CAROUSEL, CLOCK & SCROLL REVEAL OBSERVER                  -->
+  <!-- ═════════════════════════════════════════════════════════════════ -->
+  <script>
+    // ─── CAROUSEL DATA ──────────────────────────────────────────────
+    const stations = [
+      {
+        location: 'Antarctica — Bharati Station',
+        title: 'BHARATI<br>STATION',
+        desc: "India's third permanent Antarctic station in the Larsemann Hills (69°S). Aerodynamic containerized facility with state-of-the-art hybrid microgrid, automated heat recovery, and katabatic wind defense.",
+        counter: '01 / 03',
+        dotLeft: '0%',
+      },
+      {
+        location: 'Antarctica — Maitri Station',
+        title: 'MAITRI<br>STATION',
+        desc: "India's pioneering Antarctic research outpost at 70°S in Queen Maud Land. Operating since 1989 on permafrost, running hybrid solar PV, wind turbines, and synchronized diesel generation.",
+        counter: '02 / 03',
+        dotLeft: '33.33%',
+      },
+      {
+        location: 'Arctic — Himadri Station',
+        title: 'HIMADRI<br>STATION',
+        desc: "India's Arctic outpost on Svalbard at 78°N in Ny-Ålesund. Handles 120+ days of perpetual polar night darkness with specialized thermal-electric microgrid controls and cold-climate storage.",
+        counter: '03 / 03',
+        dotLeft: '66.66%',
+      },
+    ];
+
+    let current = 0;
+    let autoTimer;
+
+    function selectStation(idx) {
+      if (idx === current) return;
+      clearTimeout(autoTimer);
+      current = idx;
+      updateCarousel();
+      scheduleAuto();
+    }
+
+    function nextStation() {
+      clearTimeout(autoTimer);
+      current = (current + 1) % 3;
+      updateCarousel();
+      scheduleAuto();
+    }
+
+    function prevStation() {
+      clearTimeout(autoTimer);
+      current = (current + 2) % 3;
+      updateCarousel();
+      scheduleAuto();
+    }
+
+    function updateCarousel() {
+      const s = stations[current];
+
+      // Update focused card
+      document.querySelectorAll('.station-card').forEach((c, i) => {
+        c.classList.toggle('focused', i === current);
+      });
+
+      // Hero text crossfade
+      const els = ['heroLocation', 'heroTitle', 'heroDesc'];
+      els.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(10px)';
+        }
+      });
+
+      setTimeout(() => {
+        document.getElementById('heroLocation').textContent = s.location;
+        document.getElementById('heroTitle').innerHTML = s.title;
+        document.getElementById('heroDesc').textContent = s.desc;
+        els.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+            el.style.opacity = '1';
+            el.style.transform = 'translateY(0)';
+          }
+        });
+      }, 160);
+
+      // Background scenes crossfade
+      document.querySelectorAll('.scene').forEach((sc, i) => {
+        sc.classList.toggle('active', i === current);
+      });
+
+      // Progress bar and slide counter
+      document.getElementById('progressFill').style.left = s.dotLeft;
+      document.getElementById('slideNum').textContent = s.counter;
+    }
+
+    function scheduleAuto() {
+      autoTimer = setTimeout(() => {
+        nextStation();
+      }, 7000);
+    }
+
+    // ─── LIVE UTC CLOCK ─────────────────────────────────────────────
+    function updateClock() {
+      const now = new Date();
+      const h = String(now.getUTCHours()).padStart(2, '0');
+      const m = String(now.getUTCMinutes()).padStart(2, '0');
+      const s = String(now.getUTCSeconds()).padStart(2, '0');
+      const el = document.getElementById('liveUtcClock');
+      if (el) el.textContent = `${h}:${m}:${s} UTC`;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // Start carousel autoplay
+    scheduleAuto();
+
+    // ─── SCROLL REVEAL OBSERVER (SLOW MOTION BOTTOM UP) ─────────────
+    (function initScrollReveal() {
+      const reveals = document.querySelectorAll('.reveal');
+      
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries, obs) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('active');
+              // Optional: unobserve once revealed for performance
+              obs.unobserve(entry.target);
+            }
+          });
+        }, {
+          threshold: 0.12,
+          rootMargin: '0px 0px -40px 0px'
+        });
+
+        reveals.forEach(el => observer.observe(el));
+      } else {
+        // Fallback for older browsers
+        reveals.forEach(el => el.classList.add('active'));
+      }
+    })();
+  </script>
+
+</body>
+</html>

@@ -6,6 +6,9 @@ app_name = 'energy'
 
 urlpatterns = [
     path('dashboard/', views.dashboard, name='dashboard'),
+    path('admin-dashboard/', views.admin_dashboard, name='admin_dashboard'),
     path('optimizations/', views.optimization_list, name='optimization_list'),
     path('optimize/<str:station_code>/', views.trigger_optimization, name='trigger_optimization'),
+    path('operator/', views.operator_dashboard, name='operator_dashboard'),
+    path('researcher/', views.researcher_dashboard, name='researcher_dashboard'),
 ]

@@ -4,7 +4,7 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from django.views.generic import RedirectView
-from energy.views import health_check
+from energy.views import health_check, landing_page
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -15,8 +15,12 @@ urlpatterns = [
     path('alerts/', include('alerts.urls', namespace='alerts')),
     # Health check endpoint (no auth required)
     path('health/', health_check),
-    # Root redirect to dashboard
-    path('', RedirectView.as_view(url='/energy/dashboard/', permanent=False)),
+    # Direct dashboard convenience routes
+    path('admin-dashboard/', RedirectView.as_view(url='/energy/admin-dashboard/', permanent=False)),
+    path('operator-dashboard/', RedirectView.as_view(url='/energy/operator/', permanent=False)),
+    path('researcher-dashboard/', RedirectView.as_view(url='/energy/researcher/', permanent=False)),
+    # Public modern landing page
+    path('', landing_page, name='landing'),
 ]
 
 if settings.DEBUG:
