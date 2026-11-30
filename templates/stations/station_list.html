@@ -1,31 +1,53 @@
-{% extends "base.html" %}
+{% extends "pg_base.html" %}
 {% block nav_stations %}active{% endblock %}
+{% block page_heading %}All Stations{% endblock %}
 
 {% block content %}
-<div class="page-header">
-  <h1 class="page-title">{{ page_title }}</h1>
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="headline-lg text-los dark:text-dos">{{ page_title|default:"All Stations" }}</h1>
+    <p class="body-sm text-loscl dark:text-doscl mt-0.5">Overview of all active and monitored polar outposts</p>
+  </div>
 </div>
-<div class="station-grid">
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
   {% for station in stations %}
-  <div class="station-card status-{{ station.status }}">
-    <div class="station-card-header">
-      <span class="station-code">{{ station.code }}</span>
-      <span class="station-status status-badge-{{ station.status }}">{{ station.get_status_display }}</span>
+  <div class="bg-lsc dark:bg-dsc border border-lo dark:border-do rounded-xl p-5 flex flex-col justify-between hover:border-accent/50 transition-colors">
+    <div>
+      <div class="flex items-center justify-between mb-3">
+        <span class="font-headline text-lg text-los dark:text-dos">{{ station.code }}</span>
+        <span class="label-sm px-2 py-0.5 rounded-full {% if station.status == 'active' %}bg-green-500/15 text-green-400 border border-green-500/30{% else %}bg-amber-500/15 text-amber-400 border border-amber-500/30{% endif %}">
+          {{ station.get_status_display }}
+        </span>
+      </div>
+      <h3 class="title-md text-los dark:text-dos mb-1">{{ station.name }}</h3>
+      <p class="mono-sm text-loscl dark:text-doscl mb-4">{{ station.get_region_display }} · {{ station.latitude }}°, {{ station.longitude }}°</p>
+
+      <div class="grid grid-cols-3 gap-2 mb-4">
+        <div class="bg-lscl dark:bg-dscl p-2 rounded-lg border border-lo dark:border-do">
+          <span class="label-sm text-loscl dark:text-doscl block">Capacity</span>
+          <span class="mono-sm text-los dark:text-dos font-semibold">{{ station.total_installed_capacity_kw }} kW</span>
+        </div>
+        <div class="bg-lscl dark:bg-dscl p-2 rounded-lg border border-lo dark:border-do">
+          <span class="label-sm text-loscl dark:text-doscl block">Battery</span>
+          <span class="mono-sm text-los dark:text-dos font-semibold">{{ station.battery_capacity_kwh }} kWh</span>
+        </div>
+        <div class="bg-lscl dark:bg-dscl p-2 rounded-lg border border-lo dark:border-do">
+          <span class="label-sm text-loscl dark:text-doscl block">Crew</span>
+          <span class="mono-sm text-los dark:text-dos font-semibold">{{ station.personnel_count }}</span>
+        </div>
+      </div>
     </div>
-    <h3 class="station-name">{{ station.name }}</h3>
-    <p class="station-meta">{{ station.get_region_display }} · {{ station.latitude }}°, {{ station.longitude }}°</p>
-    <div class="station-metrics">
-      <div class="metric"><span class="metric-label">Capacity</span><span class="metric-value">{{ station.total_installed_capacity_kw }} kW</span></div>
-      <div class="metric"><span class="metric-label">Battery</span><span class="metric-value">{{ station.battery_capacity_kwh }} kWh</span></div>
-      <div class="metric"><span class="metric-label">Personnel</span><span class="metric-value">{{ station.personnel_count }}</span></div>
-    </div>
-    <div class="station-card-footer">
-      <a href="{% url 'stations:detail' station.code %}" class="btn btn-sm btn-outline">Details →</a>
+
+    <div class="pt-3 border-t border-lo dark:border-do">
+      <a href="{% url 'stations:detail' station.code %}" class="block text-center body-sm py-1.5 px-3 rounded-lg bg-accent text-on-accent font-semibold hover:opacity-90 transition-opacity">
+        View Station →
+      </a>
     </div>
   </div>
   {% empty %}
-  <div class="empty-state">
-    <p>No stations. Run <code>python manage.py seed_demo_stations</code> to populate.</p>
+  <div class="col-span-3 text-center py-12 bg-lsc dark:bg-dsc border border-lo dark:border-do rounded-xl">
+    <p class="body-sm text-loscl dark:text-doscl">No stations. Run <code>python manage.py seed_demo_stations</code> to populate.</p>
   </div>
   {% endfor %}
 </div>

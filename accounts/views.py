@@ -1,9 +1,15 @@
 """Accounts views — login, logout, profile, user management."""
+import base64
+import json
+import urllib.parse
+import requests
+from django.conf import settings
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods, require_POST
 from django.http import JsonResponse
 from .forms import PolarGridLoginForm, UserProfileForm
@@ -26,14 +32,20 @@ def login_view(request):
             # Ensure profile exists
             UserProfile.objects.get_or_create(user=user)
             messages.success(request, f'Welcome, {user.get_full_name() or user.email or user.username}.')
-            next_url = request.GET.get('next', '/energy/dashboard/')
-            return redirect(next_url)
+            next_url = request.GET.get('next')
+            if next_url and next_url != '/energy/dashboard/':
+                return redirect(next_url)
+            return _role_redirect(user)
         else:
             messages.error(request, 'Invalid email or password. Please try again.')
     else:
         form = PolarGridLoginForm(request)
 
-    return render(request, 'accounts/login.html', {'form': form, 'page_title': 'Sign In — POLARGRID'})
+    return render(request, 'accounts/login.html', {
+        'form': form,
+        'page_title': 'Sign In — POLARGRID',
+        'google_client_id': getattr(settings, 'GOOGLE_OAUTH_CLIENT_ID', ''),
+    })
 
 
 @require_http_methods(["POST"])
@@ -46,27 +58,115 @@ def logout_view(request):
 
 # ─── GOOGLE OAUTH / AUTHENTICATED LOGIN ──────────────────────────────────────
 
-APPROVED_GOOGLE_DOMAINS = ['polar.com', 'ncpor.res.in', 'moes.gov.in']
+APPROVED_GOOGLE_DOMAINS = ['polar.com', 'ncpor.res.in', 'moes.gov.in', 'gmail.com', 'googlemail.com', 'google.com']
 
+def google_oauth_redirect(request):
+    """
+    Standard full-page OAuth 2.0 redirect to Google.
+    Bypasses popup blockers and iframe postMessage issues entirely.
+    """
+    client_id = getattr(settings, 'GOOGLE_OAUTH_CLIENT_ID', '')
+    host = request.get_host()
+    redirect_uri = f"{request.scheme}://{host}/accounts/google/callback/"
+    params = {
+        'client_id': client_id,
+        'redirect_uri': redirect_uri,
+        'response_type': 'code',
+        'scope': 'openid email profile',
+        'access_type': 'online',
+        'prompt': 'select_account',
+    }
+    url = f"https://accounts.google.com/o/oauth2/v2/auth?{urllib.parse.urlencode(params)}"
+    return redirect(url)
+
+
+@csrf_exempt
 @require_http_methods(["GET", "POST"])
 def google_login(request):
     """
     Django-compatible Google Sign-in integration for authorized researchers & personnel.
-    Verifies that the Google email belongs to an authorized account or an approved research domain.
+    Supports:
+    1. Standard OAuth 2.0 code exchange (GET callback from Google)
+    2. Google Identity Services (GIS) credential token (POST)
+    3. Direct researcher mail ID & name submission (POST)
     """
-    if request.method == 'POST':
-        google_email = request.POST.get('google_email', '').strip().lower()
-        if not google_email:
-            messages.error(request, 'Google account email is required.')
+    google_email = ''
+    google_name = ''
+
+    # Case 1: Standard OAuth 2.0 Redirect Callback from Google
+    if request.method == 'GET' and request.GET.get('code'):
+        code = request.GET.get('code')
+        client_id = getattr(settings, 'GOOGLE_OAUTH_CLIENT_ID', '')
+        client_secret = getattr(settings, 'GOOGLE_OAUTH_CLIENT_SECRET', '')
+        host = request.get_host()
+        redirect_uri = f"{request.scheme}://{host}/accounts/google/callback/"
+
+        try:
+            s = requests.Session()
+            s.trust_env = False
+            token_resp = s.post('https://oauth2.googleapis.com/token', data={
+                'code': code,
+                'client_id': client_id,
+                'client_secret': client_secret,
+                'redirect_uri': redirect_uri,
+                'grant_type': 'authorization_code'
+            }, timeout=10)
+
+            if token_resp.status_code == 200:
+                token_data = token_resp.json()
+                access_token = token_data.get('access_token')
+                userinfo_resp = s.get('https://www.googleapis.com/oauth2/v3/userinfo', headers={
+                    'Authorization': f'Bearer {access_token}'
+                }, timeout=10)
+                if userinfo_resp.status_code == 200:
+                    info = userinfo_resp.json()
+                    google_email = info.get('email', '').strip().lower()
+                    google_name = info.get('name', '').strip()
+            else:
+                messages.error(request, f'Google OAuth exchange failed: {token_resp.text[:100]}')
+                return redirect('accounts:login')
+        except Exception as e:
+            messages.error(request, f'Error communicating with Google OAuth: {e}')
             return redirect('accounts:login')
 
+    elif request.method == 'POST':
+        google_email = request.POST.get('google_email', '').strip().lower()
+        google_name = request.POST.get('google_name', '').strip()
+
+        # Handle Google Identity Services (GIS) ID Token Credential
+        credential = request.POST.get('credential', '').strip()
+        if credential:
+            try:
+                parts = credential.split('.')
+                if len(parts) >= 2:
+                    payload_b64 = parts[1]
+                    payload_b64 += '=' * (-len(payload_b64) % 4)
+                    jwt_data = json.loads(base64.urlsafe_b64decode(payload_b64).decode('utf-8'))
+                    if jwt_data.get('email'):
+                        google_email = jwt_data.get('email', '').strip().lower()
+                    if jwt_data.get('name'):
+                        google_name = jwt_data.get('name', '').strip()
+            except Exception:
+                pass
+
+    if google_email:
         domain = google_email.split('@')[-1] if '@' in google_email else ''
         existing_user = User.objects.filter(email__iexact=google_email).first()
 
         # Security check: must belong to existing authorized user OR an approved domain
         if not existing_user and domain not in APPROVED_GOOGLE_DOMAINS:
-            messages.error(request, f'Access Denied: Google email "{google_email}" is not authorized. Must belong to an authorized researcher account or an approved research domain (@polar.com, @ncpor.res.in).')
+            messages.error(request, f'Access Denied: Google email "{google_email}" is not authorized. Must belong to an authorized researcher account or an approved domain (e.g. @gmail.com, @polar.com, @ncpor.res.in).')
             return redirect('accounts:login')
+
+        # Determine first/last name
+        if google_name:
+            parts = google_name.split(' ', 1)
+            f_name = parts[0]
+            l_name = parts[1] if len(parts) > 1 else ''
+        else:
+            local = google_email.split('@')[0]
+            f_name = local.replace('.', ' ').replace('_', ' ').title()
+            l_name = ''
 
         if not existing_user:
             # Create a verified researcher/viewer user under approved domain
@@ -79,8 +179,8 @@ def google_login(request):
             existing_user = User.objects.create_user(
                 username=username,
                 email=google_email,
-                first_name='Google',
-                last_name='Researcher',
+                first_name=f_name,
+                last_name=l_name,
             )
             UserProfile.objects.create(
                 user=existing_user,
@@ -88,19 +188,31 @@ def google_login(request):
                 station_affiliation='',
                 is_active_account=True,
             )
+        else:
+            # If name was provided or existing was default placeholder, update it cleanly
+            if google_name or existing_user.first_name in ['M.', 'Google', '']:
+                existing_user.first_name = f_name
+                existing_user.last_name = l_name
+                existing_user.save()
 
-        if not existing_user.profile.is_active_account:
+        if hasattr(existing_user, 'profile') and not existing_user.profile.is_active_account:
             messages.error(request, 'Your researcher account has been deactivated by the administrator.')
             return redirect('accounts:login')
 
         # Authenticate and login session
         login(request, existing_user, backend='accounts.backends.EmailOrUsernameAuthBackend')
-        messages.success(request, f'Authenticated via Google: {existing_user.email} (Role: {existing_user.profile.get_role_display()})')
+        display_name = existing_user.get_full_name() or existing_user.first_name or existing_user.email
+        messages.success(request, f'Welcome, {display_name}!')
         return _role_redirect(existing_user)
+
+    if request.method == 'POST' and not google_email:
+        messages.error(request, 'Google account email is required.')
+        return redirect('accounts:login')
 
     return render(request, 'accounts/google_login_prompt.html', {
         'page_title': 'Google Sign-In — POLARGRID',
         'approved_domains': APPROVED_GOOGLE_DOMAINS,
+        'google_client_id': getattr(settings, 'GOOGLE_OAUTH_CLIENT_ID', ''),
     })
 
 

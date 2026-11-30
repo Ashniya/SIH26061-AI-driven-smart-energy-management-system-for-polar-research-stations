@@ -1,31 +1,181 @@
-{% extends "base.html" %}
+{% extends "pg_base.html" %}
 {% block nav_opt %}active{% endblock %}
+{% block page_heading %}Optimizer Runs{% endblock %}
 
 {% block content %}
-<div class="page-header">
-  <h1 class="page-title">{{ page_title }}</h1>
+
+<!-- Page Header -->
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="headline-lg text-los dark:text-dos">Optimizer Runs</h1>
+    <p class="body-sm text-loscl dark:text-doscl mt-0.5">Energy dispatch optimisation history across all polar stations</p>
+  </div>
+  <span class="flex items-center gap-1.5 mono-sm text-doscl dark:text-doscl text-loscl
+               bg-lscl dark:bg-dscl border border-lo dark:border-do rounded-lg px-3 py-1.5">
+    <span class="material-symbols-outlined text-[14px] text-accent">tune</span>
+    {{ runs|length }} total run{{ runs|length|pluralize }}
+  </span>
 </div>
-<div class="table-container">
-  <table class="data-table">
-    <thead>
-      <tr><th>Run #</th><th>Station</th><th>Status</th><th>Objective (USD)</th><th>Renewable %</th><th>Solve Time</th><th>Started At</th><th>Trigger</th></tr>
-    </thead>
-    <tbody>
-      {% for run in runs %}
-      <tr>
-        <td>#{{ run.pk }}</td>
-        <td><a href="{% url 'stations:detail' run.station.code %}">{{ run.station.code }}</a></td>
-        <td><span class="status-pill status-{{ run.status }}">{{ run.status }}</span></td>
-        <td>{% if run.objective_value %}${{ run.objective_value|floatformat:2 }}{% else %}—{% endif %}</td>
-        <td>{% if run.renewable_fraction %}{{ run.renewable_fraction|floatformat:1 }}%{% else %}—{% endif %}</td>
-        <td>{% if run.solve_time_s %}{{ run.solve_time_s|floatformat:3 }}s{% else %}—{% endif %}</td>
-        <td>{{ run.started_at|date:"M d, H:i" }}</td>
-        <td>{{ run.triggered_by }}</td>
-      </tr>
-      {% empty %}
-      <tr><td colspan="8" class="empty-cell">No optimization runs yet.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+
+<!-- Stats Row -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+  <!-- Total Runs -->
+  <div class="bg-lsc dark:bg-dsc border border-lo dark:border-do rounded-xl p-4 flex flex-col gap-1">
+    <span class="label-sm text-loscl dark:text-doscl uppercase tracking-wider">Total Runs</span>
+    <span class="text-2xl font-headline text-los dark:text-dos">{{ runs|length }}</span>
+    <span class="body-sm text-loscl dark:text-doscl">all time</span>
+  </div>
+  <!-- Completed -->
+  <div class="bg-lsc dark:bg-dsc border border-lo dark:border-do rounded-xl p-4 flex flex-col gap-1">
+    <span class="label-sm text-loscl dark:text-doscl uppercase tracking-wider">Completed</span>
+    <span class="text-2xl font-headline text-accent">
+      {% with completed=runs|length %}{{ completed }}{% endwith %}
+    </span>
+    <span class="body-sm text-loscl dark:text-doscl">optimised</span>
+  </div>
+  <!-- Avg Renewable -->
+  <div class="bg-lsc dark:bg-dsc border border-lo dark:border-do rounded-xl p-4 flex flex-col gap-1">
+    <span class="label-sm text-loscl dark:text-doscl uppercase tracking-wider">Avg Renewable</span>
+    <span class="text-2xl font-headline text-green-400">—</span>
+    <span class="body-sm text-loscl dark:text-doscl">fraction</span>
+  </div>
+  <!-- Avg Cost -->
+  <div class="bg-lsc dark:bg-dsc border border-lo dark:border-do rounded-xl p-4 flex flex-col gap-1">
+    <span class="label-sm text-loscl dark:text-doscl uppercase tracking-wider">Avg Cost</span>
+    <span class="text-2xl font-headline text-amber-400">—</span>
+    <span class="body-sm text-loscl dark:text-doscl">USD / run</span>
+  </div>
 </div>
+
+<!-- Runs Table -->
+<div class="bg-lsc dark:bg-dsc border border-lo dark:border-do rounded-xl overflow-hidden">
+  <!-- Table Header -->
+  <div class="flex items-center justify-between px-5 py-3 border-b border-lo dark:border-do">
+    <span class="title-md text-los dark:text-dos flex items-center gap-2">
+      <span class="material-symbols-outlined text-[18px] text-accent">history</span>
+      Run History
+    </span>
+    <span class="mono-sm text-loscl dark:text-doscl">latest first</span>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full">
+      <thead>
+        <tr class="border-b border-lo dark:border-do bg-lscl/50 dark:bg-dscl/30">
+          <th class="label-sm text-loscl dark:text-doscl text-left px-5 py-3 uppercase tracking-wider">Run #</th>
+          <th class="label-sm text-loscl dark:text-doscl text-left px-4 py-3 uppercase tracking-wider">Station</th>
+          <th class="label-sm text-loscl dark:text-doscl text-left px-4 py-3 uppercase tracking-wider">Status</th>
+          <th class="label-sm text-loscl dark:text-doscl text-right px-4 py-3 uppercase tracking-wider">Objective (USD)</th>
+          <th class="label-sm text-loscl dark:text-doscl text-right px-4 py-3 uppercase tracking-wider">Renewable %</th>
+          <th class="label-sm text-loscl dark:text-doscl text-right px-4 py-3 uppercase tracking-wider">Solve Time</th>
+          <th class="label-sm text-loscl dark:text-doscl text-left px-4 py-3 uppercase tracking-wider">Started At</th>
+          <th class="label-sm text-loscl dark:text-doscl text-left px-4 py-3 uppercase tracking-wider">Trigger</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-lo dark:divide-do">
+        {% for run in runs %}
+        <tr class="hover:bg-lscl/40 dark:hover:bg-dscl/40 transition-colors">
+
+          <!-- Run ID -->
+          <td class="px-5 py-3">
+            <span class="mono-md text-accent font-semibold">#{{ run.pk }}</span>
+          </td>
+
+          <!-- Station -->
+          <td class="px-4 py-3">
+            <a href="{% url 'stations:detail' run.station.code %}"
+               class="flex items-center gap-1.5 body-md text-los dark:text-dos hover:text-accent transition-colors">
+              <span class="material-symbols-outlined text-[14px] text-doscl dark:text-doscl">cell_tower</span>
+              {{ run.station.code }}
+            </a>
+          </td>
+
+          <!-- Status pill -->
+          <td class="px-4 py-3">
+            {% if run.status == 'completed' or run.status == 'optimal' %}
+              <span class="inline-flex items-center gap-1 label-sm px-2.5 py-1 rounded-full bg-green-500/15 text-green-400 border border-green-500/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-green-400 inline-block"></span>
+                {{ run.status }}
+              </span>
+            {% elif run.status == 'running' or run.status == 'pending' %}
+              <span class="inline-flex items-center gap-1 label-sm px-2.5 py-1 rounded-full bg-accent/15 text-accent border border-accent/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-accent inline-block animate-pulse"></span>
+                {{ run.status }}
+              </span>
+            {% elif run.status == 'failed' or run.status == 'error' %}
+              <span class="inline-flex items-center gap-1 label-sm px-2.5 py-1 rounded-full bg-red-500/15 text-red-400 border border-red-500/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-red-400 inline-block"></span>
+                {{ run.status }}
+              </span>
+            {% else %}
+              <span class="inline-flex items-center gap-1 label-sm px-2.5 py-1 rounded-full bg-do dark:bg-dov text-doscl dark:text-doscl border border-do dark:border-dov">
+                <span class="w-1.5 h-1.5 rounded-full bg-doscl inline-block"></span>
+                {{ run.status }}
+              </span>
+            {% endif %}
+          </td>
+
+          <!-- Objective -->
+          <td class="px-4 py-3 text-right">
+            {% if run.objective_value %}
+              <span class="mono-md text-amber-400">${{ run.objective_value|floatformat:2 }}</span>
+            {% else %}
+              <span class="text-doscl dark:text-doscl">—</span>
+            {% endif %}
+          </td>
+
+          <!-- Renewable % -->
+          <td class="px-4 py-3 text-right">
+            {% if run.renewable_fraction %}
+              <div class="flex items-center justify-end gap-2">
+                <div class="w-16 h-1.5 bg-do dark:bg-dov rounded-full overflow-hidden">
+                  <div class="h-full bg-green-400 rounded-full" style="width: {{ run.renewable_fraction|floatformat:0 }}%"></div>
+                </div>
+                <span class="mono-md text-green-400">{{ run.renewable_fraction|floatformat:1 }}%</span>
+              </div>
+            {% else %}
+              <span class="text-doscl dark:text-doscl">—</span>
+            {% endif %}
+          </td>
+
+          <!-- Solve Time -->
+          <td class="px-4 py-3 text-right">
+            {% if run.solve_time_s %}
+              <span class="mono-md text-los dark:text-dos">{{ run.solve_time_s|floatformat:3 }}s</span>
+            {% else %}
+              <span class="text-doscl dark:text-doscl">—</span>
+            {% endif %}
+          </td>
+
+          <!-- Started At -->
+          <td class="px-4 py-3">
+            <span class="mono-sm text-loscl dark:text-doscl">{{ run.started_at|date:"M d, H:i" }}</span>
+          </td>
+
+          <!-- Trigger -->
+          <td class="px-4 py-3">
+            <span class="mono-sm text-loscl dark:text-doscl">{{ run.triggered_by }}</span>
+          </td>
+
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" class="px-5 py-16 text-center">
+            <div class="flex flex-col items-center gap-3">
+              <span class="material-symbols-outlined text-[48px] text-doscl dark:text-doscl opacity-40">tune</span>
+              <p class="title-md text-loscl dark:text-doscl">No optimization runs yet</p>
+              <p class="body-sm text-loscl dark:text-doscl opacity-70">
+                Trigger an optimizer from the
+                <a href="{% url 'energy:dashboard' %}" class="text-accent hover:underline">Energy Dashboard</a>
+                to see results here.
+              </p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
 {% endblock %}

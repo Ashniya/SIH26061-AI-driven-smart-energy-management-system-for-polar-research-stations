@@ -72,6 +72,27 @@
 
   <!-- Nav -->
   <nav class="flex-1 px-3 py-4 space-y-5">
+    {% if request.user.profile.is_administrator or request.user.is_superuser %}
+    <!-- Administrator Central Command -->
+    <div>
+      <div class="px-2 mb-1 font-mono text-[10px] tracking-widest uppercase text-accent font-semibold">Central Administration</div>
+      <ul class="space-y-0.5">
+        <li>
+          <a href="{% url 'energy:admin_dashboard' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-accent/10 border border-accent/30 text-accent font-label text-sm font-semibold hover:bg-accent/20 transition-colors">
+            <span class="material-symbols-outlined text-[18px]">dashboard</span>
+            Central Admin (All 3)
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'accounts:user_management' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low text-light-on-surface-container-low dark:text-dark-on-surface-container-low font-label text-sm transition-colors">
+            <span class="material-symbols-outlined text-[18px]">manage_accounts</span>
+            User &amp; Station Access
+          </a>
+        </li>
+      </ul>
+    </div>
+    {% endif %}
+
     <!-- Microgrid Control -->
     <div>
       <div class="px-2 mb-1 font-mono text-[10px] tracking-widest uppercase text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Microgrid Control</div>
@@ -168,11 +189,20 @@
 
     <!-- Station selector (restricted to assigned stations) -->
     {% if can_switch_stations %}
-    <select id="station-select" class="font-mono text-xs bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline rounded-md px-2 py-1 text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-1 focus:ring-accent">
-      {% for s in stations %}
-      <option value="{{ s.code }}" {% if s.code == active_station.code %}selected{% endif %}>{{ s.name }} · {{ s.latitude }}°</option>
-      {% endfor %}
-    </select>
+    <div class="flex items-center gap-2">
+      <span class="font-mono text-[11px] text-light-on-surface-container-low dark:text-dark-on-surface-container-low hidden md:inline">Station:</span>
+      <select id="station-select" class="font-mono text-xs bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline rounded-md px-2.5 py-1 text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-1 focus:ring-accent font-semibold cursor-pointer">
+        {% for s in stations %}
+        <option value="{{ s.code }}" {% if s.code == active_station.code %}selected{% endif %}>{{ s.name }} ({{ s.code }}) · {{ s.latitude }}°</option>
+        {% endfor %}
+      </select>
+      {% if request.user.profile.is_administrator or request.user.is_superuser %}
+      <a href="{% url 'energy:admin_dashboard' %}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-accent/10 border border-accent/30 text-accent hover:bg-accent hover:text-on-accent font-label text-xs font-semibold transition-colors">
+        <span class="material-symbols-outlined text-[15px]">dashboard</span>
+        <span class="hidden sm:inline">Central Admin (All 3)</span>
+      </a>
+      {% endif %}
+    </div>
     {% else %}
     <div class="flex items-center gap-2 font-mono text-xs px-2.5 py-1 rounded bg-accent/10 border border-accent/30 text-accent font-semibold">
       <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -546,8 +576,12 @@
   });
 
   // Station selector
-  document.getElementById('station-select').addEventListener('change', function() {
-    window.location.href = '?station=' + this.value;
+  const stationSelectEl = document.getElementById('station-select');
+  if (stationSelectEl) {
+    stationSelectEl.addEventListener('change', function() {
+      window.location.href = '?station=' + this.value;
+    });
+  }
   });
 
   // Mobile sidebar

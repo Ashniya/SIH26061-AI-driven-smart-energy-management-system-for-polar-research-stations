@@ -1,94 +1,125 @@
-{% extends "base.html" %}
+{% extends "pg_base.html" %}
 {% block nav_stations %}active{% endblock %}
+{% block page_heading %}{{ station.code }} — {{ station.name }}{% endblock %}
 
 {% block extra_head %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 {% endblock %}
 
 {% block content %}
-<div class="page-header">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
   <div>
-    <h1 class="page-title">{{ station.name }}</h1>
-    <p class="page-subtitle">{{ station.code }} · {{ station.get_region_display }} · {{ station.latitude }}°, {{ station.longitude }}°</p>
+    <h1 class="headline-lg text-los dark:text-dos">{{ station.name }}</h1>
+    <p class="mono-sm text-loscl dark:text-doscl mt-0.5">{{ station.code }} · {{ station.get_region_display }} · {{ station.latitude }}°, {{ station.longitude }}°</p>
   </div>
-  <div>
-    <form method="post" action="{% url 'energy:trigger_optimization' station.code %}">
-      {% csrf_token %}
-      <button type="submit" class="btn btn-primary">Run Optimizer</button>
-    </form>
-  </div>
+  <form method="post" action="{% url 'energy:trigger_optimization' station.code %}">
+    {% csrf_token %}
+    <button type="submit" class="flex items-center gap-1.5 body-sm font-semibold px-4 py-2 rounded-lg bg-accent text-on-accent hover:opacity-90 transition-opacity">
+      <span class="material-symbols-outlined text-[18px]">tune</span>
+      Run Optimizer
+    </button>
+  </form>
 </div>
 
 <!-- Info Grid -->
-<div class="info-grid">
-  <div class="info-card">
-    <h4>Infrastructure</h4>
-    <dl>
-      <dt>Total Capacity</dt><dd>{{ station.total_installed_capacity_kw }} kW</dd>
-      <dt>Solar</dt><dd>{{ station.solar_capacity_kw }} kW</dd>
-      <dt>Wind</dt><dd>{{ station.wind_capacity_kw }} kW</dd>
-      <dt>Diesel</dt><dd>{{ station.diesel_capacity_kw }} kW</dd>
-      <dt>Battery</dt><dd>{{ station.battery_capacity_kwh }} kWh</dd>
-    </dl>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+  <div class="bg-lsc dark:bg-dsc border border-lo dark:border-do rounded-xl p-5">
+    <h4 class="title-md text-los dark:text-dos mb-3 flex items-center gap-2">
+      <span class="material-symbols-outlined text-accent text-[18px]">factory</span>
+      Infrastructure
+    </h4>
+    <div class="space-y-2 body-sm">
+      <div class="flex justify-between text-loscl dark:text-doscl"><span>Total Capacity</span><span class="font-semibold text-los dark:text-dos">{{ station.total_installed_capacity_kw }} kW</span></div>
+      <div class="flex justify-between text-loscl dark:text-doscl"><span>Solar</span><span class="font-semibold text-los dark:text-dos">{{ station.solar_capacity_kw }} kW</span></div>
+      <div class="flex justify-between text-loscl dark:text-doscl"><span>Wind</span><span class="font-semibold text-los dark:text-dos">{{ station.wind_capacity_kw }} kW</span></div>
+      <div class="flex justify-between text-loscl dark:text-doscl"><span>Diesel</span><span class="font-semibold text-los dark:text-dos">{{ station.diesel_capacity_kw }} kW</span></div>
+      <div class="flex justify-between text-loscl dark:text-doscl"><span>Battery</span><span class="font-semibold text-los dark:text-dos">{{ station.battery_capacity_kwh }} kWh</span></div>
+    </div>
   </div>
-  <div class="info-card">
-    <h4>Station Info</h4>
-    <dl>
-      <dt>Status</dt><dd><span class="status-pill status-{{ station.status }}">{{ station.get_status_display }}</span></dd>
-      <dt>Personnel</dt><dd>{{ station.personnel_count }}</dd>
-      <dt>Altitude</dt><dd>{{ station.altitude_m }} m</dd>
-      <dt>Established</dt><dd>{{ station.established_date|default:"—" }}</dd>
-    </dl>
+
+  <div class="bg-lsc dark:bg-dsc border border-lo dark:border-do rounded-xl p-5">
+    <h4 class="title-md text-los dark:text-dos mb-3 flex items-center gap-2">
+      <span class="material-symbols-outlined text-accent text-[18px]">info</span>
+      Station Info
+    </h4>
+    <div class="space-y-2 body-sm">
+      <div class="flex justify-between text-loscl dark:text-doscl"><span>Status</span><span class="label-sm px-2 py-0.5 rounded-full {% if station.status == 'active' %}bg-green-500/15 text-green-400{% else %}bg-amber-500/15 text-amber-400{% endif %}">{{ station.get_status_display }}</span></div>
+      <div class="flex justify-between text-loscl dark:text-doscl"><span>Personnel</span><span class="font-semibold text-los dark:text-dos">{{ station.personnel_count }}</span></div>
+      <div class="flex justify-between text-loscl dark:text-doscl"><span>Altitude</span><span class="font-semibold text-los dark:text-dos">{{ station.altitude_m }} m</span></div>
+      <div class="flex justify-between text-loscl dark:text-doscl"><span>Established</span><span class="font-semibold text-los dark:text-dos">{{ station.established_date|default:"—" }}</span></div>
+    </div>
   </div>
+
   {% if recent_readings %}
-  <div class="info-card">
-    <h4>Latest Reading</h4>
+  <div class="bg-lsc dark:bg-dsc border border-lo dark:border-do rounded-xl p-5">
+    <h4 class="title-md text-los dark:text-dos mb-3 flex items-center gap-2">
+      <span class="material-symbols-outlined text-accent text-[18px]">sensors</span>
+      Latest Reading
+    </h4>
     {% with r=recent_readings.0 %}
-    <dl>
-      <dt>Generation</dt><dd>{{ r.total_generation_kw|floatformat:1 }} kW</dd>
-      <dt>Load</dt><dd>{{ r.total_load_kw|floatformat:1 }} kW</dd>
-      <dt>Battery SOC</dt><dd>{{ r.battery_soc_pct|floatformat:0 }}%</dd>
-      <dt>Temperature</dt><dd>{% if r.ambient_temp_c %}{{ r.ambient_temp_c|floatformat:1 }}°C{% else %}—{% endif %}</dd>
-    </dl>
+    <div class="space-y-2 body-sm">
+      <div class="flex justify-between text-loscl dark:text-doscl"><span>Generation</span><span class="font-semibold text-los dark:text-dos">{{ r.total_generation_kw|floatformat:1 }} kW</span></div>
+      <div class="flex justify-between text-loscl dark:text-doscl"><span>Load</span><span class="font-semibold text-los dark:text-dos">{{ r.total_load_kw|floatformat:1 }} kW</span></div>
+      <div class="flex justify-between text-loscl dark:text-doscl"><span>Battery SOC</span><span class="font-semibold text-accent">{{ r.battery_soc_pct|floatformat:0 }}%</span></div>
+      <div class="flex justify-between text-loscl dark:text-doscl"><span>Temperature</span><span class="font-semibold text-los dark:text-dos">{% if r.ambient_temp_c %}{{ r.ambient_temp_c|floatformat:1 }}°C{% else %}—{% endif %}</span></div>
+    </div>
     {% endwith %}
   </div>
   {% endif %}
 </div>
 
-<!-- Live Chart placeholder -->
-<section class="section">
-  <h2 class="section-title">24-Hour Energy Chart</h2>
-  <div class="chart-container">
+<!-- 24-Hour Energy Chart -->
+<div class="bg-lsc dark:bg-dsc border border-lo dark:border-do rounded-xl p-5 mb-8">
+  <h2 class="title-md text-los dark:text-dos mb-4 flex items-center gap-2">
+    <span class="material-symbols-outlined text-accent text-[18px]">analytics</span>
+    24-Hour Energy Chart
+  </h2>
+  <div class="h-64 sm:h-80 w-full">
     <canvas id="energyChart"></canvas>
   </div>
-</section>
+</div>
 
 <!-- Recent Readings Table -->
-<section class="section">
-  <h2 class="section-title">Recent Readings</h2>
-  <div class="table-container">
-    <table class="data-table">
+<div class="bg-lsc dark:bg-dsc border border-lo dark:border-do rounded-xl overflow-hidden">
+  <div class="px-5 py-3 border-b border-lo dark:border-do flex items-center justify-between">
+    <span class="title-md text-los dark:text-dos flex items-center gap-2">
+      <span class="material-symbols-outlined text-[18px] text-accent">table_rows</span>
+      Recent Readings
+    </span>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full">
       <thead>
-        <tr><th>Time</th><th>Solar (kW)</th><th>Wind (kW)</th><th>Diesel (kW)</th><th>Load (kW)</th><th>SOC %</th><th>Temp °C</th></tr>
+        <tr class="border-b border-lo dark:border-do bg-lscl/50 dark:bg-dscl/30">
+          <th class="label-sm text-loscl dark:text-doscl text-left px-5 py-3 uppercase tracking-wider">Time</th>
+          <th class="label-sm text-loscl dark:text-doscl text-right px-4 py-3 uppercase tracking-wider">Solar (kW)</th>
+          <th class="label-sm text-loscl dark:text-doscl text-right px-4 py-3 uppercase tracking-wider">Wind (kW)</th>
+          <th class="label-sm text-loscl dark:text-doscl text-right px-4 py-3 uppercase tracking-wider">Diesel (kW)</th>
+          <th class="label-sm text-loscl dark:text-doscl text-right px-4 py-3 uppercase tracking-wider">Load (kW)</th>
+          <th class="label-sm text-loscl dark:text-doscl text-right px-4 py-3 uppercase tracking-wider">SOC %</th>
+          <th class="label-sm text-loscl dark:text-doscl text-right px-4 py-3 uppercase tracking-wider">Temp °C</th>
+        </tr>
       </thead>
-      <tbody>
+      <tbody class="divide-y divide-lo dark:divide-do">
         {% for r in recent_readings %}
-        <tr>
-          <td>{{ r.timestamp|date:"M d H:i" }}</td>
-          <td>{{ r.solar_output_kw|floatformat:1 }}</td>
-          <td>{{ r.wind_output_kw|floatformat:1 }}</td>
-          <td>{{ r.diesel_output_kw|floatformat:1 }}</td>
-          <td>{{ r.total_load_kw|floatformat:1 }}</td>
-          <td>{{ r.battery_soc_pct|floatformat:0 }}</td>
-          <td>{{ r.ambient_temp_c|default:"—" }}</td>
+        <tr class="hover:bg-lscl/40 dark:hover:bg-dscl/40 transition-colors">
+          <td class="px-5 py-3 mono-sm text-los dark:text-dos">{{ r.timestamp|date:"M d H:i" }}</td>
+          <td class="px-4 py-3 text-right mono-sm text-amber-400">{{ r.solar_output_kw|floatformat:1 }}</td>
+          <td class="px-4 py-3 text-right mono-sm text-accent">{{ r.wind_output_kw|floatformat:1 }}</td>
+          <td class="px-4 py-3 text-right mono-sm text-los dark:text-dos">{{ r.diesel_output_kw|floatformat:1 }}</td>
+          <td class="px-4 py-3 text-right mono-sm text-red-400">{{ r.total_load_kw|floatformat:1 }}</td>
+          <td class="px-4 py-3 text-right mono-sm text-green-400">{{ r.battery_soc_pct|floatformat:0 }}%</td>
+          <td class="px-4 py-3 text-right mono-sm text-loscl dark:text-doscl">{{ r.ambient_temp_c|default:"—" }}</td>
         </tr>
         {% empty %}
-        <tr><td colspan="7" class="empty-cell">No readings yet.</td></tr>
+        <tr>
+          <td colspan="7" class="px-5 py-8 text-center text-loscl dark:text-doscl body-sm">No readings yet.</td>
+        </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
-</section>
+</div>
 {% endblock %}
 
 {% block extra_scripts %}
@@ -110,7 +141,7 @@ fetch("{% url 'stations:readings_api' station.code %}")
           {label:'Load (kW)', data:load, borderColor:'#ef4444', backgroundColor:'rgba(239,68,68,0.1)', fill:true, tension:0.3},
         ]
       },
-      options: {responsive:true, plugins:{legend:{position:'top'}}, scales:{y:{beginAtZero:true}}}
+      options: {responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'top'}}, scales:{y:{beginAtZero:true}}}
     });
   })
   .catch(() => console.warn('No reading data yet.'));

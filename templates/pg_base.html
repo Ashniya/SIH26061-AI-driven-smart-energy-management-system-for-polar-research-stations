@@ -104,17 +104,10 @@
   class="fixed inset-y-0 left-0 z-30 w-60 flex flex-col bg-lsc border-r border-lo dark:bg-dsc dark:border-do
          transition-transform duration-200 ease-in-out -translate-x-full md:translate-x-0">
 
-  <!-- Logo Block -->
-  <div class="flex items-center gap-2 px-4 py-4 border-b border-lo dark:border-do flex-shrink-0">
-    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <polygon points="14,2 26,8 26,20 14,26 2,20 2,8" fill="none" stroke="#38BDF8" stroke-width="1.5"/>
-      <polygon points="14,7 21,11 21,19 14,23 7,19 7,11" fill="#38BDF8" fill-opacity="0.15" stroke="#38BDF8" stroke-width="1"/>
-      <circle cx="14" cy="15" r="2.5" fill="#38BDF8"/>
-    </svg>
-    <div class="flex flex-col leading-tight">
-      <span class="font-headline text-sm text-accent tracking-widest">POLAR<strong>GRID</strong></span>
-      <span class="mono-sm text-doscl dark:text-doscl text-loscl">SIH26061 · MoES</span>
-    </div>
+  <!-- Brand Block (no logo, styled as in login page) -->
+  <div class="px-5 py-4 border-b border-lo dark:border-do flex-shrink-0">
+    <div class="font-headline text-[15px] font-normal text-los dark:text-white uppercase tracking-[0.18em]">POLARGRID</div>
+    <div class="mono-sm text-loscl dark:text-doscl mt-0.5">SIH26061 · MoES</div>
   </div>
 
   <!-- Navigation -->
@@ -268,7 +261,7 @@
 
     <!-- Page breadcrumb slot -->
     <div class="flex items-center gap-2 flex-1 min-w-0">
-      <span class="text-accent font-headline text-sm tracking-widest hidden sm:inline">POLAR<strong>GRID</strong></span>
+      <span class="font-headline text-sm tracking-[0.18em] text-los dark:text-white uppercase hidden sm:inline">POLARGRID</span>
       <span class="text-loscl dark:text-doscl hidden sm:inline">/</span>
       <span class="title-md text-los dark:text-dos truncate">{% block page_heading %}{{ page_title|default:"Dashboard" }}{% endblock %}</span>
     </div>
@@ -276,10 +269,10 @@
     <!-- Station selector -->
     {% if user.is_authenticated and stations %}
     <div class="relative hidden sm:block">
-      <select onchange="if(this.value) window.location='/stations/'+this.value+'/';"
+      <select onchange="if(this.value) window.location='/energy/operator/?station='+this.value;"
               class="appearance-none mono-sm bg-lscl dark:bg-dscl border border-lo dark:border-do rounded-lg
-                     pl-3 pr-7 py-1.5 text-los dark:text-dos cursor-pointer focus:outline-none focus:ring-1 focus:ring-accent">
-        <option value="">Station ▾</option>
+                     pl-3 pr-7 py-1.5 text-los dark:text-dos cursor-pointer focus:outline-none focus:ring-1 focus:ring-accent font-semibold">
+        <option value="">Switch Station ▾</option>
         {% for st in stations %}
           <option value="{{ st.code }}">{{ st.code }} — {{ st.name }}</option>
         {% endfor %}
@@ -311,16 +304,16 @@
       {% endif %}
     </a>
 
-    <!-- User avatar + name + role -->
+    <!-- User avatar + name + email -->
     {% if user.is_authenticated %}
     <div class="flex items-center gap-2 pl-2 border-l border-lo dark:border-do">
       <div class="w-7 h-7 rounded-full bg-accent-deep flex items-center justify-center text-white label-sm flex-shrink-0">
-        {{ user.username|first|upper }}
+        {{ user.first_name|default:user.username|first|upper }}
       </div>
       <div class="hidden sm:flex flex-col leading-tight">
-        <span class="label-lg text-los dark:text-dos truncate max-w-[100px]">{{ user.get_full_name|default:user.username }}</span>
-        <span class="mono-sm text-loscl dark:text-doscl">
-          {% if user.is_superuser %}superuser{% else %}{{ user.profile.role }}{% endif %}
+        <span class="label-lg text-los dark:text-dos truncate max-w-[130px]">{{ user.get_full_name|default:user.first_name|default:user.username }}</span>
+        <span class="mono-sm text-loscl dark:text-doscl truncate max-w-[130px]">
+          {{ user.email|default:user.username }}
         </span>
       </div>
     </div>

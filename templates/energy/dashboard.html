@@ -1,120 +1,194 @@
-{% extends "base.html" %}
+{% extends "pg_base.html" %}
 {% block nav_dashboard %}active{% endblock %}
+{% block page_heading %}Energy Dashboard{% endblock %}
 
 {% block content %}
-<div class="page-header">
-  <h1 class="page-title">{{ page_title }}</h1>
-  <p class="page-subtitle">Real-time energy management across all polar research stations</p>
+<!-- Page Header -->
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="headline-lg text-los dark:text-dos">{{ page_title|default:"Energy Dashboard" }}</h1>
+    <p class="body-sm text-loscl dark:text-doscl mt-0.5">Real-time energy management across all polar research stations</p>
+  </div>
+  <a href="{% url 'energy:optimization_list' %}"
+     class="flex items-center gap-1.5 mono-sm text-los dark:text-dos bg-lscl dark:bg-dscl border border-lo dark:border-do rounded-lg px-3 py-1.5 hover:border-accent transition-colors">
+    <span class="material-symbols-outlined text-[16px] text-accent">tune</span>
+    View Optimizations
+  </a>
 </div>
 
 <!-- KPI Cards -->
-<div class="kpi-grid">
-  <div class="kpi-card kpi-stations">
-    <div class="kpi-icon">🏔️</div>
-    <div class="kpi-value">{{ summaries|length }}</div>
-    <div class="kpi-label">Active Stations</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+  <div class="bg-lsc dark:bg-dsc border border-lo dark:border-do rounded-xl p-5 flex items-center gap-4">
+    <div class="w-12 h-12 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center text-accent">
+      <span class="material-symbols-outlined text-[26px]">cell_tower</span>
+    </div>
+    <div>
+      <div class="label-sm text-loscl dark:text-doscl uppercase tracking-wider">Active Stations</div>
+      <div class="text-2xl font-headline text-los dark:text-dos">{{ summaries|length }}</div>
+    </div>
   </div>
-  <div class="kpi-card kpi-alerts {% if critical_alert_count > 0 %}kpi-danger{% endif %}">
-    <div class="kpi-icon">⚠️</div>
-    <div class="kpi-value">{{ active_alert_count }}</div>
-    <div class="kpi-label">Active Alerts</div>
+
+  <div class="bg-lsc dark:bg-dsc border border-lo dark:border-do rounded-xl p-5 flex items-center gap-4">
+    <div class="w-12 h-12 rounded-xl {% if critical_alert_count > 0 %}bg-red-500/10 border-red-500/20 text-red-400{% else %}bg-amber-500/10 border-amber-500/20 text-amber-400{% endif %} border flex items-center justify-center">
+      <span class="material-symbols-outlined text-[26px]">notifications_active</span>
+    </div>
+    <div>
+      <div class="label-sm text-loscl dark:text-doscl uppercase tracking-wider">Active Alerts</div>
+      <div class="text-2xl font-headline {% if critical_alert_count > 0 %}text-red-400{% else %}text-amber-400{% endif %}">{{ active_alert_count }}</div>
+    </div>
   </div>
-  <div class="kpi-card kpi-runs">
-    <div class="kpi-icon">⚡</div>
-    <div class="kpi-value">{{ recent_runs|length }}</div>
-    <div class="kpi-label">Recent Optimizer Runs</div>
+
+  <div class="bg-lsc dark:bg-dsc border border-lo dark:border-do rounded-xl p-5 flex items-center gap-4">
+    <div class="w-12 h-12 rounded-xl bg-green-500/10 border border-green-500/20 flex items-center justify-center text-green-400">
+      <span class="material-symbols-outlined text-[26px]">bolt</span>
+    </div>
+    <div>
+      <div class="label-sm text-loscl dark:text-doscl uppercase tracking-wider">Recent Optimizer Runs</div>
+      <div class="text-2xl font-headline text-los dark:text-dos">{{ recent_runs|length }}</div>
+    </div>
   </div>
 </div>
 
 <!-- Station Cards -->
-<section class="section">
-  <h2 class="section-title">Station Overview</h2>
-  <div class="station-grid">
+<div class="mb-8">
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="title-md text-los dark:text-dos flex items-center gap-2">
+      <span class="material-symbols-outlined text-[18px] text-accent">grid_view</span>
+      Station Overview
+    </h2>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
     {% for summary in summaries %}
-    <div class="station-card status-{{ summary.station.status }}">
-      <div class="station-card-header">
-        <div>
-          <span class="station-code">{{ summary.station.code }}</span>
-          <span class="station-status status-badge-{{ summary.station.status }}">{{ summary.station.get_status_display }}</span>
+    <div class="bg-lsc dark:bg-dsc border border-lo dark:border-do rounded-xl p-5 flex flex-col justify-between hover:border-accent/50 transition-colors">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="font-headline text-lg text-los dark:text-dos">{{ summary.station.code }}</span>
+            <span class="label-sm px-2 py-0.5 rounded-full {% if summary.station.status == 'active' %}bg-green-500/15 text-green-400 border border-green-500/30{% else %}bg-amber-500/15 text-amber-400 border border-amber-500/30{% endif %}">
+              {{ summary.station.get_status_display }}
+            </span>
+          </div>
+          <span class="mono-sm text-loscl dark:text-doscl">{{ summary.station.get_region_display }}</span>
         </div>
-        <span class="station-region">{{ summary.station.get_region_display }}</span>
-      </div>
-      <h3 class="station-name">{{ summary.station.name }}</h3>
+        <h3 class="body-md text-los dark:text-dos font-medium mb-4">{{ summary.station.name }}</h3>
 
-      {% if summary.latest_reading %}
-      <div class="station-metrics">
-        <div class="metric">
-          <span class="metric-label">Generation</span>
-          <span class="metric-value">{{ summary.latest_reading.total_generation_kw|floatformat:1 }} kW</span>
+        {% if summary.latest_reading %}
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <div class="bg-lscl dark:bg-dscl p-2.5 rounded-lg border border-lo dark:border-do">
+            <span class="label-sm text-loscl dark:text-doscl block">Generation</span>
+            <span class="mono-md text-los dark:text-dos font-semibold">{{ summary.latest_reading.total_generation_kw|floatformat:1 }} kW</span>
+          </div>
+          <div class="bg-lscl dark:bg-dscl p-2.5 rounded-lg border border-lo dark:border-do">
+            <span class="label-sm text-loscl dark:text-doscl block">Load</span>
+            <span class="mono-md text-los dark:text-dos font-semibold">{{ summary.latest_reading.total_load_kw|floatformat:1 }} kW</span>
+          </div>
+          <div class="bg-lscl dark:bg-dscl p-2.5 rounded-lg border border-lo dark:border-do">
+            <span class="label-sm text-loscl dark:text-doscl block">Battery SOC</span>
+            <span class="mono-md text-accent font-semibold">{{ summary.latest_reading.battery_soc_pct|floatformat:0 }}%</span>
+          </div>
+          <div class="bg-lscl dark:bg-dscl p-2.5 rounded-lg border border-lo dark:border-do">
+            <span class="label-sm text-loscl dark:text-doscl block">Solar</span>
+            <span class="mono-md text-green-400 font-semibold">{{ summary.latest_reading.solar_output_kw|floatformat:1 }} kW</span>
+          </div>
         </div>
-        <div class="metric">
-          <span class="metric-label">Load</span>
-          <span class="metric-value">{{ summary.latest_reading.total_load_kw|floatformat:1 }} kW</span>
+        <div class="w-full bg-do dark:bg-dov h-1.5 rounded-full overflow-hidden mb-4">
+          <div class="bg-accent h-full rounded-full" style="width: {{ summary.latest_reading.battery_soc_pct|floatformat:0 }}%"></div>
         </div>
-        <div class="metric">
-          <span class="metric-label">Battery SOC</span>
-          <span class="metric-value">{{ summary.latest_reading.battery_soc_pct|floatformat:0 }}%</span>
-        </div>
-        <div class="metric">
-          <span class="metric-label">Solar</span>
-          <span class="metric-value">{{ summary.latest_reading.solar_output_kw|floatformat:1 }} kW</span>
-        </div>
+        {% else %}
+        <p class="body-sm text-loscl dark:text-doscl italic mb-4">No recent telemetry</p>
+        {% endif %}
       </div>
-      <!-- Battery SOC bar -->
-      <div class="soc-bar-container">
-        <div class="soc-bar" style="width: {{ summary.latest_reading.battery_soc_pct|floatformat:0 }}%"></div>
-      </div>
-      {% else %}
-      <p class="no-data">No readings yet</p>
-      {% endif %}
 
-      <div class="station-card-footer">
-        <a href="{% url 'stations:detail' summary.station.code %}" class="btn btn-sm btn-outline">View Details</a>
-        <form method="post" action="{% url 'energy:trigger_optimization' summary.station.code %}" style="display:inline">
+      <div class="flex items-center gap-2 pt-3 border-t border-lo dark:border-do">
+        <a href="{% url 'stations:detail' summary.station.code %}"
+           class="flex-1 text-center body-sm py-1.5 px-3 rounded-lg border border-lo dark:border-do text-los dark:text-dos hover:bg-lscl dark:hover:bg-dscl transition-colors">
+          View Details
+        </a>
+        <form method="post" action="{% url 'energy:trigger_optimization' summary.station.code %}" class="flex-1">
           {% csrf_token %}
-          <button type="submit" class="btn btn-sm btn-primary">Run Optimizer</button>
+          <button type="submit"
+                  class="w-full body-sm font-semibold py-1.5 px-3 rounded-lg bg-accent text-on-accent hover:opacity-90 transition-opacity">
+            Run Optimizer
+          </button>
         </form>
       </div>
     </div>
     {% empty %}
-    <div class="empty-state">
-      <p>No stations configured yet.</p>
-      <a href="/admin/stations/station/add/" class="btn btn-primary">Add Station</a>
+    <div class="col-span-3 text-center py-12 bg-lsc dark:bg-dsc border border-lo dark:border-do rounded-xl">
+      <p class="body-md text-loscl dark:text-doscl mb-3">No stations configured yet.</p>
+      <a href="/admin/stations/station/add/" class="inline-block body-sm px-4 py-2 rounded-lg bg-accent text-on-accent font-semibold">Add Station</a>
     </div>
     {% endfor %}
   </div>
-</section>
+</div>
 
-<!-- Recent Runs -->
-<section class="section">
-  <h2 class="section-title">Recent Optimisation Runs</h2>
-  <div class="table-container">
-    <table class="data-table">
+<!-- Recent Runs Table -->
+<div class="bg-lsc dark:bg-dsc border border-lo dark:border-do rounded-xl overflow-hidden">
+  <div class="flex items-center justify-between px-5 py-3 border-b border-lo dark:border-do">
+    <span class="title-md text-los dark:text-dos flex items-center gap-2">
+      <span class="material-symbols-outlined text-[18px] text-accent">history</span>
+      Recent Optimisation Runs
+    </span>
+    <a href="{% url 'energy:optimization_list' %}" class="mono-sm text-accent hover:underline">View all →</a>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full">
       <thead>
-        <tr>
-          <th>Run #</th>
-          <th>Station</th>
-          <th>Status</th>
-          <th>Objective (USD)</th>
-          <th>Solve Time</th>
-          <th>Started</th>
+        <tr class="border-b border-lo dark:border-do bg-lscl/50 dark:bg-dscl/30">
+          <th class="label-sm text-loscl dark:text-doscl text-left px-5 py-3 uppercase tracking-wider">Run #</th>
+          <th class="label-sm text-loscl dark:text-doscl text-left px-4 py-3 uppercase tracking-wider">Station</th>
+          <th class="label-sm text-loscl dark:text-doscl text-left px-4 py-3 uppercase tracking-wider">Status</th>
+          <th class="label-sm text-loscl dark:text-doscl text-right px-4 py-3 uppercase tracking-wider">Objective (USD)</th>
+          <th class="label-sm text-loscl dark:text-doscl text-right px-4 py-3 uppercase tracking-wider">Solve Time</th>
+          <th class="label-sm text-loscl dark:text-doscl text-left px-4 py-3 uppercase tracking-wider">Started</th>
         </tr>
       </thead>
-      <tbody>
+      <tbody class="divide-y divide-lo dark:divide-do">
         {% for run in recent_runs %}
-        <tr>
-          <td>#{{ run.pk }}</td>
-          <td><a href="{% url 'stations:detail' run.station.code %}">{{ run.station.code }}</a></td>
-          <td><span class="status-pill status-{{ run.status }}">{{ run.status }}</span></td>
-          <td>{% if run.objective_value %}${{ run.objective_value|floatformat:2 }}{% else %}—{% endif %}</td>
-          <td>{% if run.solve_time_s %}{{ run.solve_time_s|floatformat:2 }}s{% else %}—{% endif %}</td>
-          <td>{{ run.started_at|date:"M d, H:i" }}</td>
+        <tr class="hover:bg-lscl/40 dark:hover:bg-dscl/40 transition-colors">
+          <td class="px-5 py-3">
+            <span class="mono-md text-accent font-semibold">#{{ run.pk }}</span>
+          </td>
+          <td class="px-4 py-3">
+            <a href="{% url 'stations:detail' run.station.code %}"
+               class="body-md text-los dark:text-dos hover:text-accent transition-colors">
+              {{ run.station.code }}
+            </a>
+          </td>
+          <td class="px-4 py-3">
+            <span class="label-sm px-2.5 py-1 rounded-full {% if run.status == 'completed' or run.status == 'optimal' %}bg-green-500/15 text-green-400 border border-green-500/30{% else %}bg-amber-500/15 text-amber-400 border border-amber-500/30{% endif %}">
+              {{ run.status }}
+            </span>
+          </td>
+          <td class="px-4 py-3 text-right">
+            {% if run.objective_value %}
+              <span class="mono-md text-amber-400">${{ run.objective_value|floatformat:2 }}</span>
+            {% else %}
+              <span class="text-doscl dark:text-doscl">—</span>
+            {% endif %}
+          </td>
+          <td class="px-4 py-3 text-right">
+            {% if run.solve_time_s %}
+              <span class="mono-md text-los dark:text-dos">{{ run.solve_time_s|floatformat:2 }}s</span>
+            {% else %}
+              <span class="text-doscl dark:text-doscl">—</span>
+            {% endif %}
+          </td>
+          <td class="px-4 py-3">
+            <span class="mono-sm text-loscl dark:text-doscl">{{ run.started_at|date:"M d, H:i" }}</span>
+          </td>
         </tr>
         {% empty %}
-        <tr><td colspan="6" class="empty-cell">No runs yet. Trigger optimization from a station card.</td></tr>
+        <tr>
+          <td colspan="6" class="px-5 py-8 text-center text-loscl dark:text-doscl body-sm">
+            No runs yet. Trigger optimization from a station card above.
+          </td>
+        </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
-</section>
+</div>
 {% endblock %}

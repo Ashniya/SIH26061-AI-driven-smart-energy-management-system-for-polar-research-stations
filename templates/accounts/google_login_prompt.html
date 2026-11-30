@@ -51,19 +51,58 @@
       <p class="font-body text-xs text-zinc-400 mt-1">Authorized NCPOR &amp; Polar Research Accounts Only</p>
     </div>
 
+    <!-- Hidden form for Google Identity Services (GIS) Token Submission -->
+    <form id="google-jwt-form" method="post" action="{% url 'accounts:google_login' %}" style="display:none;">
+      {% csrf_token %}
+      <input type="hidden" name="credential" id="google-jwt-credential">
+    </form>
+
+    {% if google_client_id %}
+    <div class="mb-4">
+      <div id="g_id_onload"
+           data-client_id="{{ google_client_id }}"
+           data-callback="handleCredentialResponse"
+           data-auto_prompt="false"
+           data-context="signin">
+      </div>
+      <div class="flex justify-center">
+        <div class="g_id_signin"
+             data-type="standard"
+             data-shape="rectangular"
+             data-theme="filled_blue"
+             data-text="continue_with"
+             data-size="large"
+             data-logo_alignment="left"
+             data-width="320">
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 my-4">
+      <div class="flex-1 h-px bg-zinc-700/50"></div>
+      <span class="text-[11px] font-mono text-zinc-500 uppercase tracking-wider">or sign in with email</span>
+      <div class="flex-1 h-px bg-zinc-700/50"></div>
+    </div>
+    {% endif %}
+
     <form method="post" action="{% url 'accounts:google_login' %}" class="space-y-4">
       {% csrf_token %}
       
       <div>
+        <label class="block font-label text-xs uppercase tracking-wider text-zinc-400 mb-1">Your Full Name</label>
+        <input type="text" name="google_name" placeholder="Dr. Aryan Sharma" class="w-full px-3 py-2.5 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface-container-low font-mono text-sm focus:border-accent focus:outline-none">
+      </div>
+
+      <div>
         <label class="block font-label text-xs uppercase tracking-wider text-zinc-400 mb-1">Google Email Address</label>
-        <input type="email" name="google_email" value="researcher@polar.com" required placeholder="name@polar.com" autofocus class="w-full px-3 py-2.5 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface-container-low font-mono text-sm focus:border-accent focus:outline-none">
+        <input type="email" name="google_email" value="researcher@gmail.com" required placeholder="name@gmail.com" autofocus class="w-full px-3 py-2.5 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface-container-low font-mono text-sm focus:border-accent focus:outline-none">
       </div>
 
       <div class="p-3 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline/40 dark:border-dark-outline/40 text-[11px] font-mono text-zinc-400 space-y-1">
         <div class="font-bold text-accent">Approved Domains &amp; Accounts:</div>
+        <div>• <code>@gmail.com</code> (All Google Accounts)</div>
         <div>• <code>@polar.com</code> (All authorized researchers)</div>
         <div>• <code>@ncpor.res.in</code> (Ministry researchers)</div>
-        <div>• Demo: <code class="text-zinc-200">researcher@polar.com</code></div>
       </div>
 
       <button type="submit" class="w-full py-2.5 rounded bg-accent text-on-accent font-label text-sm font-semibold hover:bg-sky-300 transition-colors shadow">
@@ -75,5 +114,15 @@
       </a>
     </form>
   </div>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script>
+    function handleCredentialResponse(response) {
+      if (response && response.credential) {
+        document.getElementById('google-jwt-credential').value = response.credential;
+        document.getElementById('google-jwt-form').submit();
+      }
+    }
+  </script>
 </body>
 </html>

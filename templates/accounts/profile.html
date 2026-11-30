@@ -1,0 +1,69 @@
+{% extends "pg_base.html" %}
+{% block page_heading %}User Profile{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="headline-lg text-los dark:text-dos">My Profile</h1>
+      <p class="body-sm text-loscl dark:text-doscl mt-0.5">Account identity &amp; authorization credentials</p>
+    </div>
+  </div>
+
+  <div class="bg-lsc dark:bg-dsc border border-lo dark:border-do rounded-2xl p-6 shadow-sm">
+    <div class="flex items-center gap-4 pb-6 border-b border-lo dark:border-do">
+      <div class="w-16 h-16 rounded-full bg-accent/20 border-2 border-accent text-accent flex items-center justify-center font-headline text-2xl font-bold flex-shrink-0">
+        {{ user.first_name|default:user.username|first|upper }}
+      </div>
+      <div>
+        <h2 class="headline-lg text-lg text-los dark:text-dos">{{ user.get_full_name|default:user.first_name|default:user.username }}</h2>
+        <p class="mono-sm text-accent">{{ user.email|default:user.username }}</p>
+        <div class="mt-2 flex items-center gap-2">
+          <span class="label-sm px-2.5 py-0.5 rounded-full bg-accent/15 text-accent border border-accent/30 uppercase tracking-wider">
+            {{ profile.get_role_display|default:profile.role|default:"Researcher" }}
+          </span>
+          <span class="mono-sm text-loscl dark:text-doscl">
+            Station: {{ profile.station_affiliation|default:"All Outposts (Global Access)" }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="py-6 space-y-4 body-md">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="p-4 rounded-xl bg-lscl dark:bg-dscl border border-lo dark:border-do">
+          <span class="label-sm text-loscl dark:text-doscl uppercase tracking-wider block mb-1">Full Name</span>
+          <span class="font-medium text-los dark:text-dos">{{ user.get_full_name|default:user.first_name|default:user.username }}</span>
+        </div>
+        <div class="p-4 rounded-xl bg-lscl dark:bg-dscl border border-lo dark:border-do">
+          <span class="label-sm text-loscl dark:text-doscl uppercase tracking-wider block mb-1">Registered Mail ID</span>
+          <span class="mono-sm text-los dark:text-dos font-semibold">{{ user.email|default:user.username }}</span>
+        </div>
+        <div class="p-4 rounded-xl bg-lscl dark:bg-dscl border border-lo dark:border-do">
+          <span class="label-sm text-loscl dark:text-doscl uppercase tracking-wider block mb-1">Assigned Role</span>
+          <span class="text-los dark:text-dos">{{ profile.get_role_display|default:profile.role|default:"Researcher" }}</span>
+        </div>
+        <div class="p-4 rounded-xl bg-lscl dark:bg-dscl border border-lo dark:border-do">
+          <span class="label-sm text-loscl dark:text-doscl uppercase tracking-wider block mb-1">Account Status</span>
+          <span class="inline-flex items-center gap-1.5 text-green-400 font-medium">
+            <span class="w-2 h-2 rounded-full bg-green-400 inline-block"></span>
+            Active &amp; Authorized
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pt-4 border-t border-lo dark:border-do flex items-center justify-between">
+      <a href="{% url 'energy:dashboard' %}" class="body-sm px-4 py-2 rounded-lg bg-lscl dark:bg-dscl border border-lo dark:border-do text-los dark:text-dos hover:border-accent transition-colors">
+        ← Back to Dashboard
+      </a>
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="body-sm px-4 py-2 rounded-lg bg-red-500/15 text-red-400 border border-red-500/30 font-semibold hover:bg-red-500/25 transition-colors">
+          Sign Out
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
