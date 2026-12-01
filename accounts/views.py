@@ -45,6 +45,10 @@ def login_view(request):
         'form': form,
         'page_title': 'Sign In — POLARGRID',
         'google_client_id': getattr(settings, 'GOOGLE_OAUTH_CLIENT_ID', ''),
+        'google_oauth_configured': bool(
+            getattr(settings, 'GOOGLE_OAUTH_CLIENT_ID', '').strip()
+            and getattr(settings, 'GOOGLE_OAUTH_CLIENT_SECRET', '').strip()
+        ),
     })
 
 
@@ -66,6 +70,15 @@ def google_oauth_redirect(request):
     Bypasses popup blockers and iframe postMessage issues entirely.
     """
     client_id = getattr(settings, 'GOOGLE_OAUTH_CLIENT_ID', '')
+    client_secret = getattr(settings, 'GOOGLE_OAUTH_CLIENT_SECRET', '')
+    if not client_id.strip() or not client_secret.strip():
+        messages.error(
+            request,
+            'Google sign-in is not configured. Set GOOGLE_OAUTH_CLIENT_ID and '
+            'GOOGLE_OAUTH_CLIENT_SECRET in your local .env file.',
+        )
+        return redirect('accounts:login')
+
     host = request.get_host()
     redirect_uri = f"{request.scheme}://{host}/accounts/google/callback/"
     params = {
@@ -98,6 +111,14 @@ def google_login(request):
         code = request.GET.get('code')
         client_id = getattr(settings, 'GOOGLE_OAUTH_CLIENT_ID', '')
         client_secret = getattr(settings, 'GOOGLE_OAUTH_CLIENT_SECRET', '')
+        if not client_id.strip() or not client_secret.strip():
+            messages.error(
+                request,
+                'Google sign-in is not configured. Set GOOGLE_OAUTH_CLIENT_ID and '
+                'GOOGLE_OAUTH_CLIENT_SECRET in your local .env file.',
+            )
+            return redirect('accounts:login')
+
         host = request.get_host()
         redirect_uri = f"{request.scheme}://{host}/accounts/google/callback/"
 

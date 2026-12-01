@@ -1,12 +1,12 @@
 {% extends "pg_base.html" %}
 {% block nav_stations %}active{% endblock %}
-{% block page_heading %}All Stations{% endblock %}
+{% block page_heading %}{% if is_station_operator %}Your Station{% else %}All Stations{% endif %}{% endblock %}
 
 {% block content %}
 <div class="flex items-center justify-between mb-6">
   <div>
     <h1 class="headline-lg text-los dark:text-dos">{{ page_title|default:"All Stations" }}</h1>
-    <p class="body-sm text-loscl dark:text-doscl mt-0.5">Overview of all active and monitored polar outposts</p>
+    <p class="body-sm text-loscl dark:text-doscl mt-0.5">{% if is_station_operator %}Overview of your assigned polar station{% else %}Overview of all active and monitored polar outposts{% endif %}</p>
   </div>
 </div>
 
@@ -47,7 +47,11 @@
   </div>
   {% empty %}
   <div class="col-span-3 text-center py-12 bg-lsc dark:bg-dsc border border-lo dark:border-do rounded-xl">
+    {% if is_station_operator %}
+    <p class="body-sm text-loscl dark:text-doscl">No stations assigned to your operator account. Contact an administrator.</p>
+    {% else %}
     <p class="body-sm text-loscl dark:text-doscl">No stations. Run <code>python manage.py seed_demo_stations</code> to populate.</p>
+    {% endif %}
   </div>
   {% endfor %}
 </div>

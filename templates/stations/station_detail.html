@@ -72,11 +72,15 @@
 <div class="bg-lsc dark:bg-dsc border border-lo dark:border-do rounded-xl p-5 mb-8">
   <h2 class="title-md text-los dark:text-dos mb-4 flex items-center gap-2">
     <span class="material-symbols-outlined text-accent text-[18px]">analytics</span>
-    24-Hour Energy Chart
+    <span id="energyChartTitle">24-Hour Energy Chart</span>
   </h2>
   <div class="h-64 sm:h-80 w-full">
     <canvas id="energyChart"></canvas>
+    <p id="energyChartEmpty" class="hidden text-center text-loscl dark:text-doscl body-sm py-12">
+      No energy readings or weather estimates are available.
+    </p>
   </div>
+  <p id="energyChartNote" class="hidden text-loscl dark:text-doscl body-sm mt-3"></p>
 </div>
 
 <!-- Recent Readings Table -->
@@ -124,26 +128,56 @@
 
 {% block extra_scripts %}
 <script>
+const chartCanvas = document.getElementById('energyChart');
+const chartEmptyState = document.getElementById('energyChartEmpty');
+const chartTitle = document.getElementById('energyChartTitle');
+const chartNote = document.getElementById('energyChartNote');
+
 fetch("{% url 'stations:readings_api' station.code %}")
-  .then(r => r.json())
+  .then(response => {
+    if (!response.ok) throw new Error('Unable to load energy readings.');
+    return response.json();
+  })
   .then(data => {
-    const labels = data.readings.map(r => r.ts.slice(11,16));
+    if (data.readings.length === 0) {
+      chartCanvas.hidden = true;
+      chartEmptyState.textContent = data.error || 'No energy readings or weather estimates are available.';
+      chartEmptyState.classList.remove('hidden');
+      return;
+    }
+
+    const estimated = data.source === 'weather_estimate';
+    const labels = data.readings.map(r => new Intl.DateTimeFormat(undefined, {
+      month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+    }).format(new Date(r.ts)));
     const solar = data.readings.map(r => r.solar);
     const wind = data.readings.map(r => r.wind);
     const load = data.readings.map(r => r.load);
-    new Chart(document.getElementById('energyChart'), {
+    if (estimated) {
+      chartTitle.textContent = 'Estimated 24-Hour Energy Outlook';
+      chartNote.textContent = 'Weather-based solar and wind estimates from Open-Meteo; demand is a modelled profile. These are not station meter readings.';
+      chartNote.classList.remove('hidden');
+    } else {
+      chartNote.textContent = 'Showing station telemetry recorded in the last 24 hours.';
+      chartNote.classList.remove('hidden');
+    }
+    new Chart(chartCanvas, {
       type: 'line',
       data: {
         labels,
         datasets: [
-          {label:'Solar (kW)', data:solar, borderColor:'#f59e0b', backgroundColor:'rgba(245,158,11,0.1)', fill:true, tension:0.3},
-          {label:'Wind (kW)', data:wind, borderColor:'#06b6d4', backgroundColor:'rgba(6,182,212,0.1)', fill:true, tension:0.3},
-          {label:'Load (kW)', data:load, borderColor:'#ef4444', backgroundColor:'rgba(239,68,68,0.1)', fill:true, tension:0.3},
+          {label:estimated ? 'Estimated solar (kW)' : 'Solar (kW)', data:solar, borderColor:'#f59e0b', backgroundColor:'rgba(245,158,11,0.1)', fill:true, tension:0.3},
+          {label:estimated ? 'Estimated wind (kW)' : 'Wind (kW)', data:wind, borderColor:'#06b6d4', backgroundColor:'rgba(6,182,212,0.1)', fill:true, tension:0.3},
+          {label:estimated ? 'Modelled demand (kW)' : 'Load (kW)', data:load, borderColor:'#ef4444', backgroundColor:'rgba(239,68,68,0.1)', fill:true, tension:0.3, borderDash:estimated ? [6, 4] : []},
         ]
       },
       options: {responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'top'}}, scales:{y:{beginAtZero:true}}}
     });
   })
-  .catch(() => console.warn('No reading data yet.'));
+  .catch(() => {
+    chartCanvas.hidden = true;
+    chartEmptyState.textContent = 'Unable to load readings or weather estimates. Please refresh the page.';
+    chartEmptyState.classList.remove('hidden');
+  });
 </script>
 {% endblock %}
