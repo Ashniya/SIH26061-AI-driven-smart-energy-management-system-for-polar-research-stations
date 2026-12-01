@@ -32,6 +32,7 @@ Polar research stations operate in harsh, isolated environments characterized by
    * **Minimum Genset Loading & Run-Time:** Prevents wet-stacking and soot build-up (minimum 30% load) and enforces a minimum 3-hour run-time to prevent thermal shock.
 4. **Rule-Based Fallback Controller:** If sensors disconnect or optimization fails, the system immediately switches to a fail-safe heuristic controller.
 5. **Interactive Full-Stack Web Interface:** Station commanders and operators monitor real-time telemetry, 24-hour dynamic power charts, battery state of charge (SoC), safety alerts, and trigger optimizations on demand.
+   Station charts use saved telemetry when available; otherwise, they show clearly labelled Open-Meteo weather-based estimates, not actual meter readings.
 
 ---
 
@@ -79,6 +80,16 @@ source venv/bin/activate
 ```bash
 pip install -r requirements.txt
 ```
+
+### Optional: Configure Google Sign-In
+Google Sign-In requires an OAuth client from the Google Cloud Console. Create a
+Web application OAuth client, add `http://127.0.0.1:8000` as an authorized
+JavaScript origin and `http://127.0.0.1:8000/accounts/google/callback/` as an
+authorized redirect URI. Copy `.env.example` to `.env` and set
+`GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET` to the values from
+Google Cloud Console. Keep `.env` private and do not commit it. Until both
+values are configured, Google Sign-In will be shown as unavailable; password
+sign-in remains available.
 
 ### Step 4: Run Database Migrations
 ```bash

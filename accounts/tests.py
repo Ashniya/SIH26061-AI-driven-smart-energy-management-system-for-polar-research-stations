@@ -2,6 +2,7 @@
 from django.test import TestCase, Client
 from django.urls import reverse
 from django.contrib.auth.models import User
+from django.test import override_settings
 from .models import UserProfile
 
 
@@ -27,13 +28,38 @@ class LoginViewTests(TestCase):
         response = self.client.get(reverse('accounts:login'))
         self.assertEqual(response.status_code, 200)
 
+    @override_settings(GOOGLE_OAUTH_CLIENT_ID='', GOOGLE_OAUTH_CLIENT_SECRET='')
+    def test_google_oauth_requires_credentials(self):
+        response = self.client.get(reverse('accounts:google_oauth_redirect'))
+        self.assertRedirects(
+            response,
+            reverse('accounts:login'),
+            fetch_redirect_response=False,
+        )
+
+        login_page = self.client.get(reverse('accounts:login'))
+        self.assertContains(login_page, 'Google sign-in is not configured')
+        self.assertNotContains(login_page, 'accounts/google/oauth/')
+
+    @override_settings(
+        GOOGLE_OAUTH_CLIENT_ID='test-client-id.apps.googleusercontent.com',
+        GOOGLE_OAUTH_CLIENT_SECRET='test-client-secret',
+    )
+    def test_google_oauth_redirect_includes_configured_client_id(self):
+        response = self.client.get(reverse('accounts:google_oauth_redirect'))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(
+            'client_id=test-client-id.apps.googleusercontent.com',
+            response['Location'],
+        )
+
     def test_login_with_valid_credentials(self):
         response = self.client.post(reverse('accounts:login'), {
             'username': 'testoperator',
             'password': 'testpass123',
         })
         self.assertEqual(response.status_code, 302)
-        self.assertRedirects(response, '/energy/dashboard/', fetch_redirect_response=False)
+        self.assertRedirects(response, '/energy/operator/', fetch_redirect_response=False)
 
     def test_login_with_invalid_credentials(self):
         response = self.client.post(reverse('accounts:login'), {

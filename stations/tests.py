@@ -1,8 +1,14 @@
 """Unit tests for stations app."""
+from datetime import timedelta
+from unittest.mock import patch
+
 from django.test import TestCase
 from django.urls import reverse
 from django.contrib.auth.models import User
+from django.utils import timezone
+from accounts.models import UserProfile
 from stations.models import Station, EnergyReading
+from stations.weather import WeatherAPIError, get_estimated_readings
 
 
 class StationModelTests(TestCase):
@@ -46,13 +52,147 @@ class StationModelTests(TestCase):
         resp = self.client.get(reverse('stations:list'))
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, 'Bharati Test Station')
+        self.assertContains(resp, 'href="/energy/dashboard/"')
 
         resp_detail = self.client.get(reverse('stations:detail', kwargs={'code': 'BHAR'}))
         self.assertEqual(resp_detail.status_code, 200)
         self.assertContains(resp_detail, 'BHAR')
 
+    def test_admin_brand_link_returns_to_global_fleet_dashboard(self):
+        UserProfile.objects.create(user=self.user, role='administrator')
+        self.client.login(username='testop', password='Password123!')
+
+        response = self.client.get(reverse('stations:list'))
+
+        self.assertContains(response, 'href="/energy/admin-dashboard/"')
+        self.assertContains(response, 'aria-label="POLARGRID dashboard"')
+
+    def test_operator_station_list_only_shows_assigned_station(self):
+        Station.objects.create(
+            name='Maitri Test Station',
+            code='MAIT',
+            region='antarctic',
+            latitude=-70.7,
+            longitude=11.7,
+        )
+        UserProfile.objects.create(
+            user=self.user,
+            role='station_operator',
+            station_affiliation='MAIT',
+        )
+        self.client.login(username='testop', password='Password123!')
+
+        response = self.client.get(reverse('stations:list'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Maitri Test Station')
+        self.assertNotContains(response, 'Bharati Test Station')
+
+    def test_operator_redirected_from_unassigned_station(self):
+        UserProfile.objects.create(
+            user=self.user,
+            role='station_operator',
+            station_affiliation='MAIT',
+        )
+        self.client.login(username='testop', password='Password123!')
+
+        response = self.client.get(
+            reverse('stations:detail', kwargs={'code': 'BHAR'})
+        )
+
+        self.assertRedirects(
+            response,
+            reverse('stations:detail', kwargs={'code': 'MAIT'}),
+            fetch_redirect_response=False,
+        )
+
+    def test_operator_cannot_read_unassigned_station_telemetry(self):
+        UserProfile.objects.create(
+            user=self.user,
+            role='station_operator',
+            station_affiliation='MAIT',
+        )
+        self.client.login(username='testop', password='Password123!')
+
+        response = self.client.get(
+            reverse('stations:readings_api', kwargs={'code': 'BHAR'})
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.json(), {'error': 'Access denied for this station.'})
+
     def test_station_readings_api(self):
         self.client.login(username='testop', password='Password123!')
-        resp = self.client.get(reverse('stations:readings_api', kwargs={'code': 'BHAR'}))
+        with patch(
+            'stations.views.get_estimated_readings',
+            return_value=[{
+                'ts': '2026-12-01T00:00:00+00:00',
+                'solar': 2,
+                'wind': 3,
+                'load': 45,
+                'temp': -10,
+            }],
+        ):
+            resp = self.client.get(reverse('stations:readings_api', kwargs={'code': 'BHAR'}))
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.json()['station'], 'BHAR')
+        self.assertEqual(resp.json()['source'], 'weather_estimate')
+
+    def test_station_readings_api_reports_weather_service_failure(self):
+        self.client.login(username='testop', password='Password123!')
+        with patch(
+            'stations.views.get_estimated_readings',
+            side_effect=WeatherAPIError('Weather service unavailable'),
+        ):
+            response = self.client.get(
+                reverse('stations:readings_api', kwargs={'code': 'BHAR'})
+            )
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()['source'], 'unavailable')
+
+    def test_station_readings_api_prefers_real_telemetry(self):
+        self.client.login(username='testop', password='Password123!')
+        EnergyReading.objects.create(
+            station=self.station,
+            timestamp=timezone.now(),
+            solar_output_kw=12,
+            wind_output_kw=8,
+            total_load_kw=40,
+        )
+        with patch('stations.views.get_estimated_readings') as get_estimates:
+            response = self.client.get(
+                reverse('stations:readings_api', kwargs={'code': 'BHAR'})
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['source'], 'telemetry')
+        self.assertEqual(response.json()['readings'][0]['solar'], 12)
+        get_estimates.assert_not_called()
+
+    @patch('stations.weather.requests.get')
+    def test_weather_estimates_use_forecast_and_station_capacities(self, get):
+        start = timezone.now().replace(minute=0, second=0, microsecond=0)
+        get.return_value.raise_for_status.return_value = None
+        get.return_value.json.return_value = {
+            'hourly': {
+                'time': [
+                    (start + timedelta(hours=hour)).strftime('%Y-%m-%dT%H:%M')
+                    for hour in range(24)
+                ],
+                'temperature_2m': [-20.0] * 24,
+                'wind_speed_10m': [3.0, 7.5, 12.0, 25.0] * 6,
+                'shortwave_radiation': [0.0, 500.0, 1000.0, 2000.0] * 6,
+            }
+        }
+
+        readings = get_estimated_readings(self.station)
+
+        self.assertEqual(len(readings), 24)
+        self.assertEqual(readings[0]['solar'], 0)
+        self.assertEqual(readings[1]['solar'], 20)
+        self.assertEqual(readings[2]['solar'], 40)
+        self.assertEqual(readings[3]['solar'], 40)
+        self.assertEqual(readings[0]['wind'], 0)
+        self.assertEqual(readings[1]['wind'], 7.5)
+        self.assertEqual(readings[2]['wind'], 60)
+        self.assertEqual(readings[3]['wind'], 0)
+        get.assert_called_once()

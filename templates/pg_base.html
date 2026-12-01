@@ -105,10 +105,12 @@
          transition-transform duration-200 ease-in-out -translate-x-full md:translate-x-0">
 
   <!-- Brand Block (no logo, styled as in login page) -->
-  <div class="px-5 py-4 border-b border-lo dark:border-do flex-shrink-0">
+  <a href="{% if user.is_authenticated %}{% if user.is_superuser or user.profile.role == 'administrator' %}{% url 'energy:admin_dashboard' %}{% elif user.profile.role == 'station_operator' %}{% if user.profile.primary_station_code %}{% url 'energy:operator_dashboard' %}?station={{ user.profile.primary_station_code|urlencode }}{% else %}{% url 'energy:operator_dashboard' %}{% endif %}{% elif user.profile %}{% url 'energy:researcher_dashboard' %}{% else %}{% url 'energy:dashboard' %}{% endif %}{% else %}{% url 'landing' %}{% endif %}"
+     aria-label="POLARGRID dashboard"
+     class="block px-5 py-4 border-b border-lo dark:border-do flex-shrink-0 hover:bg-lscl dark:hover:bg-dscl transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
     <div class="font-headline text-[15px] font-normal text-los dark:text-white uppercase tracking-[0.18em]">POLARGRID</div>
     <div class="mono-sm text-loscl dark:text-doscl mt-0.5">SIH26061 · MoES</div>
-  </div>
+  </a>
 
   <!-- Navigation -->
   <nav class="flex-1 overflow-y-auto py-3 px-2 space-y-1" id="sidebar-nav">
