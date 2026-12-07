@@ -8,11 +8,13 @@ from forecasting.models import ForecastRun
 from alerts.models import Alert
 from django.contrib.auth.models import User
 from django.conf import settings
+from django.utils import timezone
 import json
 import os
 from pathlib import Path
 
 from stations.models import Station, EnergyReading
+from stations.weather import WeatherAPIError, sync_station_live_reading
 from .models import OptimizationRun
 from .services import run_optimization, get_dashboard_summary
 
@@ -36,20 +38,95 @@ def dashboard(request):
     # Fallback: original dashboard
     stations = Station.objects.all()
     summaries = [get_dashboard_summary(s) for s in stations]
-    recent_runs = OptimizationRun.objects.select_related('station').order_by('-started_at')[:10]
+    recent_runs = OptimizationRun.objects.select_related('station', 'reviewed_by').order_by('-started_at')[:10]
     return render(request, 'energy/dashboard.html', {
         'summaries': summaries, 'recent_runs': recent_runs,
         'page_title': 'POLARGRID — Energy Dashboard',
     })
 
 
+def _get_operator_context(request):
+    """Return (profile, can_operate, is_admin) for RBAC checks."""
+    try:
+        profile = request.user.profile
+        is_admin = profile.is_administrator() or request.user.is_superuser
+        can_operate = profile.is_operator() or request.user.is_superuser
+    except AttributeError:
+        profile = None
+        is_admin = request.user.is_superuser
+        can_operate = request.user.is_superuser
+    return profile, can_operate, is_admin
+
+
 @login_required
 def optimization_list(request):
-    runs = OptimizationRun.objects.select_related('station').order_by('-started_at')[:50]
+    profile, can_operate, is_admin = _get_operator_context(request)
+    qs = OptimizationRun.objects.select_related('station', 'reviewed_by').order_by('-started_at')
+    if profile and not is_admin and profile.role == 'station_operator':
+        allowed_codes = profile.get_allowed_station_codes()
+        qs = qs.filter(station__code__in=allowed_codes) if allowed_codes else qs.none()
+
+    runs = list(qs[:50])
+    completed = [r for r in runs if r.status == 'success']
+    re_vals = [r.renewable_fraction * 100.0 for r in completed if r.renewable_fraction is not None]
+    cost_vals = [r.objective_value for r in completed if r.objective_value is not None]
+
     return render(request, 'energy/optimization_list.html', {
         'runs': runs,
+        'completed_count': len(completed),
+        'avg_renewable_pct': round(sum(re_vals) / len(re_vals), 1) if re_vals else None,
+        'avg_cost_usd': round(sum(cost_vals) / len(cost_vals), 2) if cost_vals else None,
+        'can_review': can_operate,
         'page_title': 'Optimisation History',
     })
+
+
+@login_required
+@require_POST
+def review_optimization(request, run_id):
+    """Operator/Admin accepts, rejects, or marks an optimization plan under review."""
+    profile, can_operate, is_admin = _get_operator_context(request)
+    if not can_operate:
+        messages.error(request, 'Permission denied: Researchers have read-only access and cannot review plans.')
+        return redirect('energy:researcher_dashboard')
+
+    run = get_object_or_404(OptimizationRun.objects.select_related('station'), pk=run_id)
+    if not is_admin and profile and not profile.can_access_station(run.station.code):
+        messages.error(request, f'Access denied: You are not authorized to review plans for {run.station.code}.')
+        primary = profile.primary_station_code
+        return redirect(f'/energy/operator/?station={primary}' if primary else 'energy:operator_dashboard')
+
+    action_map = {
+        'accept': ('accepted', 'accepted'),
+        'reject': ('rejected', 'rejected'),
+        'review': ('under_review', 'marked under review'),
+    }
+    action = request.POST.get('action', '').strip().lower()
+    if action not in action_map:
+        messages.error(request, 'Invalid review action. Choose Accept, Reject, or Review.')
+        return redirect(f'/energy/operator/?station={run.station.code}')
+
+    new_status, verb = action_map[action]
+    run.review_status = new_status
+    run.reviewed_by = request.user
+    run.reviewed_at = timezone.now()
+    notes = request.POST.get('review_notes', '').strip()
+    if notes:
+        run.review_notes = notes
+    run.save(update_fields=['review_status', 'reviewed_by', 'reviewed_at', 'review_notes'])
+
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return JsonResponse({
+            'run_id': run.pk,
+            'review_status': run.review_status,
+            'reviewed_by': request.user.username,
+            'review_notes': run.review_notes,
+        })
+
+    messages.success(request, f'Optimization plan #{run.pk} ({run.station.code}) {verb} by {request.user.username}.')
+    if request.POST.get('next') == 'list':
+        return redirect('energy:optimization_list')
+    return redirect(f'/energy/operator/?station={run.station.code}')
 
 
 @login_required
@@ -80,6 +157,59 @@ def trigger_optimization(request, station_code):
     else:
         messages.error(request, f'Optimization run #{run.pk} failed: {run.error_message[:200]}')
     return redirect(f'/energy/operator/?station={station.code}')
+
+
+@login_required
+@require_POST
+def sync_live_weather_view(request):
+    """Fetch live Open-Meteo weather and store current EnergyReading snapshots."""
+    try:
+        profile = request.user.profile
+        can_sync = profile.is_operator() or request.user.is_superuser
+    except AttributeError:
+        profile = None
+        can_sync = request.user.is_superuser
+
+    if not can_sync:
+        messages.error(request, 'Permission denied: Only operators and administrators can sync live weather.')
+        return redirect('energy:researcher_dashboard')
+
+    is_admin = profile.is_administrator() if profile else request.user.is_superuser
+    station_code = request.POST.get('station_code', '').strip().upper()
+    target = request.POST.get('next', '')
+
+    if station_code:
+        station = get_object_or_404(Station, code=station_code)
+        if not is_admin and profile and not profile.can_access_station(station.code):
+            messages.error(request, f'Access denied: You are not authorized to sync station {station.code}.')
+            primary = profile.primary_station_code
+            return redirect(f'/energy/operator/?station={primary}' if primary else 'energy:operator_dashboard')
+        stations = [station]
+    elif is_admin:
+        stations = list(Station.objects.all())
+    else:
+        allowed_codes = profile.get_allowed_station_codes() if profile else []
+        stations = list(Station.objects.filter(code__in=allowed_codes))
+
+    synced = []
+    errors = []
+    for st in stations:
+        try:
+            sync_station_live_reading(st, force_refresh=True)
+            synced.append(st.code)
+        except WeatherAPIError as exc:
+            errors.append(f'{st.code}: {exc}')
+
+    if synced:
+        messages.success(request, f'Live Open-Meteo weather synced for: {", ".join(synced)}.')
+    if errors:
+        messages.error(request, f'Weather sync failed for {"; ".join(errors)}')
+
+    if target == 'admin' and is_admin:
+        return redirect('energy:admin_dashboard')
+    if station_code:
+        return redirect(f'/energy/operator/?station={station_code}')
+    return redirect('energy:operator_dashboard')
 
 
 def health_check(request):
@@ -127,11 +257,22 @@ def operator_dashboard(request):
 
     readings = list(active_station.readings.order_by('-timestamp')[:24]) if active_station else []
     latest = readings[0] if readings else None
-    recent_runs = list(active_station.optimization_runs.order_by('-started_at')[:5]) if active_station else []
+    recent_runs = list(active_station.optimization_runs.select_related('reviewed_by').order_by('-started_at')[:5]) if active_station else []
     forecast = active_station.forecasts.first() if active_station else None
     active_alerts = list(Alert.objects.filter(is_active=True, station=active_station)) if active_station else []
 
     can_switch_stations = is_admin or (accessible_stations.count() > 1)
+    latest_run = recent_runs[0] if recent_runs else None
+    recent_run_schedule = (
+        latest_run.result_json.get('schedule', [])
+        if latest_run and isinstance(latest_run.result_json, dict)
+        else []
+    )
+    latest_run_source = (
+        latest_run.result_json.get('data_source', '')
+        if latest_run and isinstance(latest_run.result_json, dict)
+        else ''
+    )
 
     return render(request, 'energy/operator_dashboard.html', {
         'stations': accessible_stations,
@@ -141,6 +282,8 @@ def operator_dashboard(request):
         'latest_reading': latest,
         'recent_readings': readings,
         'recent_runs': recent_runs,
+        'recent_run_schedule': recent_run_schedule,
+        'latest_run_source': latest_run_source,
         'forecast': forecast,
         'active_alerts': active_alerts,
         'page_title': f'{active_station.name if active_station else "Station"} — Operator Dashboard',
@@ -185,7 +328,7 @@ def admin_dashboard(request):
 
     stations = Station.objects.all()
     summaries = [get_dashboard_summary(s) for s in stations]
-    recent_runs = OptimizationRun.objects.select_related('station').order_by('-started_at')[:10]
+    recent_runs = OptimizationRun.objects.select_related('station', 'reviewed_by').order_by('-started_at')[:10]
     active_alerts = Alert.objects.filter(is_active=True).select_related('station')
     all_alerts = Alert.objects.select_related('station').order_by('-raised_at')[:20]
     all_users = User.objects.select_related('profile').all()
@@ -264,6 +407,7 @@ def admin_dashboard(request):
 
     return render(request, 'energy/admin_dashboard.html', {
         'stations': stations,
+        'station_codes_json': json.dumps([s.code for s in stations]),
         'summaries': summaries,
         'recent_runs': recent_runs,
         'active_alerts': active_alerts,

@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{ page_title }}</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script>if(localStorage.getItem('polargrid-theme')!=='light')document.documentElement.classList.add('dark');</script>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">
@@ -184,7 +185,15 @@
             <span class="font-mono text-xs text-accent-deep dark:text-accent uppercase tracking-wider">GLOBAL FLEET COMMAND</span>
             <h1 class="font-headline text-2xl mt-gutter-xs">Administrator Dashboard</h1>
           </div>
-          <div class="flex items-center gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm flex-wrap">
+            <form method="post" action="{% url 'energy:sync_weather' %}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="admin">
+              <button type="submit" class="px-gutter-md py-gutter-xs rounded-sm border border-accent/40 bg-accent/10 text-accent font-label text-sm font-semibold hover:bg-accent/20 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px]">cloud_sync</span>
+                Sync Live Weather
+              </button>
+            </form>
             <a href="#users-section" class="px-gutter-md py-gutter-xs rounded-sm border border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container font-label text-sm hover:border-accent">Manage Roles</a>
             <a href="{% url 'energy:optimization_list' %}" class="px-gutter-md py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-sm hover:opacity-90">Export Fleet Audit</a>
           </div>
@@ -273,7 +282,7 @@
                       <div class="bg-accent h-full rounded-full transition-all duration-500" style="width: {% if summary.latest_reading %}{{ summary.latest_reading.battery_soc_pct|floatformat:0 }}{% else %}80{% endif %}%;"></div>
                     </div>
                     <div class="flex justify-between items-center text-[11px] text-light-on-surface-container-low dark:text-dark-on-surface-container-low pt-1">
-                      <span>Renewable Share: <strong class="text-success">{{ summary.renewable_fraction|floatformat:0|default:"75" }}%</strong></span>
+                      <span>Renewable Share: <strong class="text-success">{% widthratio summary.renewable_fraction 1 100 %}%</strong></span>
                       <span>Total Cap: {{ summary.station.total_installed_capacity_kw|floatformat:0 }} kW</span>
                     </div>
                   </div>
@@ -404,39 +413,22 @@
             </div>
           </div>
 
-          <!-- Global Generation vs Demand SVG Chart -->
+          <!-- Global Generation vs Demand Live Chart -->
           <div class="xl:col-span-5 bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-lg flex flex-col justify-between gap-gutter-md relative">
             <div class="flex items-start justify-between">
               <div>
                 <h2 class="font-title text-sm font-semibold">24h Fleet Gen vs Demand</h2>
-                <span class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Unit: kW · Hover points for readout</span>
+                <span id="fleet-chart-source" class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Loading Open-Meteo fleet feed...</span>
               </div>
               <div class="flex items-center gap-gutter-md font-mono text-xs">
-                <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-accent-deep dark:bg-accent inline-block"></span>Gen</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-accent-deep dark:bg-accent inline-block"></span>RE Gen</span>
                 <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-light-on-surface dark:bg-dark-on-surface inline-block"></span>Load</span>
               </div>
             </div>
-            <div id="chart-readout" class="font-mono text-xs text-accent-deep dark:text-accent h-4">12:00 UTC · Gen: 438 kW · Load: 392 kW</div>
-            <svg viewBox="0 0 460 180" class="w-full h-44" role="img" aria-label="24-hour fleet generation versus demand chart">
-              <g stroke="currentColor" class="text-light-outline-variant dark:text-dark-outline-variant" stroke-width="1">
-                <line x1="36" y1="20" x2="445" y2="20" stroke-dasharray="3 3"></line>
-                <line x1="36" y1="65" x2="445" y2="65" stroke-dasharray="3 3"></line>
-                <line x1="36" y1="110" x2="445" y2="110" stroke-dasharray="3 3"></line>
-                <line x1="36" y1="155" x2="445" y2="155"></line>
-              </g>
-              <g class="fill-light-on-surface-container-low dark:fill-dark-on-surface-container-low font-mono" font-size="9">
-                <text x="4" y="23">500</text><text x="4" y="68">375</text><text x="4" y="113">250</text><text x="4" y="158">125</text>
-                <text x="36" y="172">00:00</text><text x="170" y="172">08:00</text><text x="300" y="172">16:00</text><text x="415" y="172">24:00</text>
-              </g>
-              <polyline fill="none" stroke="currentColor" class="text-light-on-surface dark:text-dark-on-surface" stroke-width="1.75" points="36,112 95,104 155,86 215,74 275,68 335,72 395,88 445,96"></polyline>
-              <polyline fill="none" stroke="#0284C7" stroke-width="2" points="36,118 95,98 155,70 215,52 275,46 335,58 395,80 445,88"></polyline>
-              <g class="cursor-pointer">
-                <circle cx="36" cy="118" r="4" fill="#38BDF8" onmouseenter="document.getElementById('chart-readout').textContent='00:00 UTC · Gen: 228 kW · Load: 244 kW'"></circle>
-                <circle cx="155" cy="70" r="4" fill="#38BDF8" onmouseenter="document.getElementById('chart-readout').textContent='08:00 UTC · Gen: 360 kW · Load: 318 kW'"></circle>
-                <circle cx="275" cy="46" r="4" fill="#38BDF8" onmouseenter="document.getElementById('chart-readout').textContent='12:00 UTC · Gen: 438 kW · Load: 392 kW'"></circle>
-                <circle cx="395" cy="80" r="4" fill="#38BDF8" onmouseenter="document.getElementById('chart-readout').textContent='20:00 UTC · Gen: 334 kW · Load: 310 kW'"></circle>
-              </g>
-            </svg>
+            <div id="chart-readout" class="font-mono text-xs text-accent-deep dark:text-accent h-4">Fetching live 24h fleet outlook...</div>
+            <div class="h-44 w-full relative">
+              <canvas id="fleetGenDemandChart"></canvas>
+            </div>
           </div>
         </section>
 
@@ -451,7 +443,9 @@
               {% for run in recent_runs|slice:":4" %}
               <div class="px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
                 <span>{{ run.started_at|date:"H:i" }} UTC · Run #{{ run.pk }} [{{ run.station.code }}] {{ run.status|upper }} · Solve: {{ run.solve_time_s|floatformat:2 }}s · RE: {% widthratio run.renewable_fraction 1 100 %}%</span>
-                <span class="text-accent-deep dark:text-accent shrink-0 font-semibold">{{ run.triggered_by|upper }}</span>
+                <span class="shrink-0 font-semibold {% if run.review_status == 'accepted' %}text-success{% elif run.review_status == 'rejected' %}text-error{% else %}text-accent-deep dark:text-accent{% endif %}">
+                  {{ run.get_review_status_display|upper }}{% if run.reviewed_by %} ({{ run.reviewed_by.username }}){% endif %}
+                </span>
               </div>
               {% empty %}
               <div class="px-gutter-lg py-gutter-sm text-light-on-surface-container-low">No recent optimization runs recorded.</div>
@@ -654,6 +648,72 @@
           } else {
             window.location.href = '/energy/operator/?station=' + select.value;
           }
+        });
+      }
+
+      // Live 24h Fleet Gen vs Demand Chart (Open-Meteo aggregated across stations)
+      const stationCodes = {{ station_codes_json|safe }};
+      const fleetCanvas = document.getElementById('fleetGenDemandChart');
+      const readoutEl = document.getElementById('chart-readout');
+      const sourceEl = document.getElementById('fleet-chart-source');
+      if (fleetCanvas && Array.isArray(stationCodes) && stationCodes.length > 0) {
+        Promise.all(
+          stationCodes.map(code =>
+            fetch(`/stations/${code}/readings.json?mode=forecast`)
+              .then(r => (r.ok ? r.json() : null))
+              .catch(() => null)
+          )
+        ).then(results => {
+          const valid = results.filter(r => r && Array.isArray(r.readings) && r.readings.length > 0);
+          if (valid.length === 0) {
+            if (readoutEl) readoutEl.textContent = 'Live Open-Meteo fleet feed unavailable.';
+            if (sourceEl) sourceEl.textContent = 'Unavailable';
+            return;
+          }
+          const hoursCount = Math.min(...valid.map(v => v.readings.length));
+          const labels = [];
+          const totalGen = [];
+          const totalLoad = [];
+          for (let i = 0; i < hoursCount; i++) {
+            const d = new Date(valid[0].readings[i].ts);
+            labels.push(String(d.getUTCHours()).padStart(2, '0') + ':00');
+            let genSum = 0;
+            let loadSum = 0;
+            for (const v of valid) {
+              const row = v.readings[i];
+              genSum += (Number(row.solar) || 0) + (Number(row.wind) || 0) + (Number(row.diesel) || 0);
+              loadSum += Number(row.load) || 0;
+            }
+            totalGen.push(Math.round(genSum * 10) / 10);
+            totalLoad.push(Math.round(loadSum * 10) / 10);
+          }
+          if (sourceEl) sourceEl.textContent = `Open-Meteo Live · ${valid.length}/${stationCodes.length} Stations`;
+          if (readoutEl) readoutEl.textContent = `${labels[0]} UTC · RE Gen: ${totalGen[0]} kW · Load: ${totalLoad[0]} kW`;
+          new Chart(fleetCanvas, {
+            type: 'line',
+            data: {
+              labels,
+              datasets: [
+                { label: 'Fleet RE Gen (kW)', data: totalGen, borderColor: '#0284C7', backgroundColor: 'rgba(2,132,199,0.12)', fill: true, tension: 0.3 },
+                { label: 'Fleet Load (kW)', data: totalLoad, borderColor: '#94A3B8', borderDash: [4, 2], fill: false, tension: 0.3 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              onHover: (evt, els) => {
+                if (els && els.length > 0 && readoutEl) {
+                  const idx = els[0].index;
+                  readoutEl.textContent = `${labels[idx]} UTC · RE Gen: ${totalGen[idx]} kW · Load: ${totalLoad[idx]} kW`;
+                }
+              },
+              scales: {
+                y: { beginAtZero: true, grid: { color: 'rgba(148,163,184,0.12)' } },
+                x: { grid: { display: false } }
+              }
+            }
+          });
         });
       }
     })();

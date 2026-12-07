@@ -65,7 +65,12 @@ def station_readings_api(request, code):
 
     since = timezone.now() - timedelta(hours=24)
     readings = station.readings.filter(timestamp__gte=since).order_by('timestamp')
-    if readings.exists():
+    force_forecast = request.GET.get('mode') == 'forecast'
+    readings_list = list(readings) if not force_forecast else []
+    only_weather_snapshots = bool(readings_list) and len(readings_list) < 12 and all(
+        r.optimizer_mode.startswith(('open_meteo', 'milp_')) for r in readings_list
+    )
+    if readings_list and not only_weather_snapshots:
         data = [
             {
                 'ts': r.timestamp.isoformat(),
@@ -76,7 +81,7 @@ def station_readings_api(request, code):
                 'soc': r.battery_soc_pct,
                 'temp': r.ambient_temp_c,
             }
-            for r in readings
+            for r in readings_list
         ]
         return JsonResponse({
             'station': station.code,

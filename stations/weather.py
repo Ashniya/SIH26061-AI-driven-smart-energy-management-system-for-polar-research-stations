@@ -26,13 +26,8 @@ def _estimate_wind_output(speed_ms, capacity_kw):
     return capacity_kw * ((speed_ms - 3) / 9) ** 3
 
 
-def get_estimated_readings(station):
-    """Return a cached 24-hour weather-based generation and demand outlook."""
-    cache_key = f'open_meteo_energy_estimate_{station.code}'
-    cached = cache.get(cache_key)
-    if cached is not None:
-        return cached
-
+def _fetch_live_weather_horizon(station):
+    """Fetch and parse a 24-hour Open-Meteo weather and energy horizon."""
     params = {
         'latitude': float(station.latitude),
         'longitude': float(station.longitude),
@@ -72,9 +67,10 @@ def get_estimated_readings(station):
                 continue
 
             wind_speed = float(speed)
+            irrad_val = max(0.0, float(radiation))
             solar_output = min(
                 float(station.solar_capacity_kw),
-                max(0.0, float(station.solar_capacity_kw) * float(radiation) / 1000),
+                max(0.0, float(station.solar_capacity_kw) * irrad_val / 1000),
             )
             hour_of_day = timestamp_dt.hour
             modelled_load = 45.0 + 10.0 * math.sin(2 * math.pi * hour_of_day / 24)
@@ -86,6 +82,8 @@ def get_estimated_readings(station):
                 ),
                 'load': round(modelled_load, 2),
                 'temp': float(temp),
+                'wind_speed_ms': round(wind_speed, 2),
+                'irradiance_wm2': round(irrad_val, 2),
             })
     except (AttributeError, KeyError, TypeError, ValueError, OverflowError) as exc:
         logger.warning('Invalid Open-Meteo response for station %s: %s', station.code, exc)
@@ -99,5 +97,89 @@ def get_estimated_readings(station):
         )
         raise WeatherAPIError('Weather forecast did not contain a complete 24-hour outlook.')
 
+    return readings
+
+
+def get_live_weather_horizon(station, force_refresh=False):
+    """Return a cached 24-hour weather horizon including raw wind speed and irradiance."""
+    cache_key = f'open_meteo_live_horizon_{station.code}'
+    if not force_refresh:
+        cached = cache.get(cache_key)
+        if cached is not None:
+            return cached
+
+    horizon = _fetch_live_weather_horizon(station)
+    cache.set(cache_key, horizon, WEATHER_CACHE_SECONDS)
+    return horizon
+
+
+def get_estimated_readings(station):
+    """Return a cached 24-hour weather-based generation and demand outlook."""
+    cache_key = f'open_meteo_energy_estimate_{station.code}'
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return cached
+
+    horizon = get_live_weather_horizon(station)
+    readings = [
+        {
+            'ts': item['ts'],
+            'solar': item['solar'],
+            'wind': item['wind'],
+            'load': item['load'],
+            'temp': item['temp'],
+        }
+        for item in horizon
+    ]
     cache.set(cache_key, readings, WEATHER_CACHE_SECONDS)
     return readings
+
+
+def sync_station_live_reading(station, force_refresh=False):
+    """Fetch live Open-Meteo weather and persist a current EnergyReading snapshot."""
+    from .models import EnergyReading
+
+    horizon = get_live_weather_horizon(station, force_refresh=force_refresh)
+    current = horizon[0]
+    solar_kw = float(current['solar'])
+    wind_kw = float(current['wind'])
+    load_kw = float(current['load'])
+    renewable_kw = solar_kw + wind_kw
+
+    latest_existing = station.readings.first()
+    prev_soc = float(latest_existing.battery_soc_pct) if latest_existing else 72.0
+    batt_cap = max(50.0, float(station.battery_capacity_kwh or 300.0))
+    diesel_cap = max(0.0, float(station.diesel_capacity_kw or 0.0))
+
+    net_kw = renewable_kw - load_kw
+    if net_kw >= 0:
+        # Surplus renewable charges battery (bounded by 50 kW charge rate and 95% SoC)
+        battery_power_kw = min(net_kw, 50.0) if prev_soc < 95.0 else 0.0
+        diesel_kw = 0.0
+        next_soc = min(95.0, prev_soc + (battery_power_kw / batt_cap) * 100.0)
+    else:
+        deficit_kw = -net_kw
+        available_discharge = min(deficit_kw, 50.0) if prev_soc > 25.0 else 0.0
+        remaining_deficit = max(0.0, deficit_kw - available_discharge)
+        diesel_kw = min(diesel_cap, remaining_deficit)
+        battery_power_kw = -available_discharge
+        next_soc = max(20.0, prev_soc - (available_discharge / batt_cap) * 100.0)
+
+    total_gen_kw = round(solar_kw + wind_kw + diesel_kw, 2)
+    reading = EnergyReading.objects.create(
+        station=station,
+        timestamp=django_timezone.now(),
+        solar_output_kw=round(solar_kw, 2),
+        wind_output_kw=round(wind_kw, 2),
+        diesel_output_kw=round(diesel_kw, 2),
+        total_generation_kw=total_gen_kw,
+        total_load_kw=round(load_kw, 2),
+        critical_load_kw=round(load_kw * 0.78, 2),
+        battery_soc_pct=round(next_soc, 1),
+        battery_power_kw=round(battery_power_kw, 2),
+        ambient_temp_c=round(float(current['temp']), 1),
+        wind_speed_ms=round(float(current['wind_speed_ms']), 1),
+        solar_irradiance_wm2=round(float(current['irradiance_wm2']), 1),
+        optimizer_mode='open_meteo_live',
+    )
+    return reading

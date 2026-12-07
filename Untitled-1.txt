@@ -1,0 +1,40 @@
+Sensors / Weather Data / Demo Telemetry
+                  |
+                  v
+        Data Validation Module
+                  |
+        +---------+---------+
+        |                   |
+        v                   v
+Load & Renewable       Battery / Environment
+Forecasting            Parameters
+        |                   |
+        +---------+---------+
+                  |
+                  v
+       MILP Dispatch Optimizer
+      (SciPy / HiGHS Solver)
+                  |
+       +----------+-----------+
+       |                      |
+       v                      v
+24-Hour Dispatch       Constraints and
+Plan                   Safety Validation
+       |                      |
+       +----------+-----------+
+                  |
+                  v
+      Operator Dashboard / Alerts
+                  |
+        Approve / Override
+                  |
+                  v
+        Generator / BESS Control
+                  |
+     +------------+------------+
+     |                         |
+Optimization Failure       Normal Operation
+     |                         |
+     v                         v
+Rule-Based Fallback      Feedback / Results
+Controller               Storage / Monitoring

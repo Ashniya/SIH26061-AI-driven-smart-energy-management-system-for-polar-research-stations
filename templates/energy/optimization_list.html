@@ -28,21 +28,19 @@
   <!-- Completed -->
   <div class="bg-lsc dark:bg-dsc border border-lo dark:border-do rounded-xl p-4 flex flex-col gap-1">
     <span class="label-sm text-loscl dark:text-doscl uppercase tracking-wider">Completed</span>
-    <span class="text-2xl font-headline text-accent">
-      {% with completed=runs|length %}{{ completed }}{% endwith %}
-    </span>
+    <span class="text-2xl font-headline text-accent">{{ completed_count }}</span>
     <span class="body-sm text-loscl dark:text-doscl">optimised</span>
   </div>
   <!-- Avg Renewable -->
   <div class="bg-lsc dark:bg-dsc border border-lo dark:border-do rounded-xl p-4 flex flex-col gap-1">
     <span class="label-sm text-loscl dark:text-doscl uppercase tracking-wider">Avg Renewable</span>
-    <span class="text-2xl font-headline text-green-400">—</span>
-    <span class="body-sm text-loscl dark:text-doscl">fraction</span>
+    <span class="text-2xl font-headline text-green-400">{% if avg_renewable_pct is not None %}{{ avg_renewable_pct }}%{% else %}—{% endif %}</span>
+    <span class="body-sm text-loscl dark:text-doscl">mean share</span>
   </div>
   <!-- Avg Cost -->
   <div class="bg-lsc dark:bg-dsc border border-lo dark:border-do rounded-xl p-4 flex flex-col gap-1">
     <span class="label-sm text-loscl dark:text-doscl uppercase tracking-wider">Avg Cost</span>
-    <span class="text-2xl font-headline text-amber-400">—</span>
+    <span class="text-2xl font-headline text-amber-400">{% if avg_cost_usd is not None %}${{ avg_cost_usd }}{% else %}—{% endif %}</span>
     <span class="body-sm text-loscl dark:text-doscl">USD / run</span>
   </div>
 </div>
@@ -69,7 +67,10 @@
           <th class="label-sm text-loscl dark:text-doscl text-right px-4 py-3 uppercase tracking-wider">Renewable %</th>
           <th class="label-sm text-loscl dark:text-doscl text-right px-4 py-3 uppercase tracking-wider">Solve Time</th>
           <th class="label-sm text-loscl dark:text-doscl text-left px-4 py-3 uppercase tracking-wider">Started At</th>
-          <th class="label-sm text-loscl dark:text-doscl text-left px-4 py-3 uppercase tracking-wider">Trigger</th>
+          <th class="label-sm text-loscl dark:text-doscl text-left px-4 py-3 uppercase tracking-wider">Review Status</th>
+          {% if can_review %}
+          <th class="label-sm text-loscl dark:text-doscl text-right px-4 py-3 uppercase tracking-wider">Operator Action</th>
+          {% endif %}
         </tr>
       </thead>
       <tbody class="divide-y divide-lo dark:divide-do">
@@ -92,7 +93,7 @@
 
           <!-- Status pill -->
           <td class="px-4 py-3">
-            {% if run.status == 'completed' or run.status == 'optimal' %}
+            {% if run.status == 'success' or run.status == 'completed' or run.status == 'optimal' %}
               <span class="inline-flex items-center gap-1 label-sm px-2.5 py-1 rounded-full bg-green-500/15 text-green-400 border border-green-500/30">
                 <span class="w-1.5 h-1.5 rounded-full bg-green-400 inline-block"></span>
                 {{ run.status }}
@@ -126,12 +127,12 @@
 
           <!-- Renewable % -->
           <td class="px-4 py-3 text-right">
-            {% if run.renewable_fraction %}
+            {% if run.renewable_fraction is not None %}
               <div class="flex items-center justify-end gap-2">
                 <div class="w-16 h-1.5 bg-do dark:bg-dov rounded-full overflow-hidden">
-                  <div class="h-full bg-green-400 rounded-full" style="width: {{ run.renewable_fraction|floatformat:0 }}%"></div>
+                  <div class="h-full bg-green-400 rounded-full" style="width: {% widthratio run.renewable_fraction 1 100 %}%"></div>
                 </div>
-                <span class="mono-md text-green-400">{{ run.renewable_fraction|floatformat:1 }}%</span>
+                <span class="mono-md text-green-400">{% widthratio run.renewable_fraction 1 100 %}%</span>
               </div>
             {% else %}
               <span class="text-doscl dark:text-doscl">—</span>
@@ -152,15 +153,41 @@
             <span class="mono-sm text-loscl dark:text-doscl">{{ run.started_at|date:"M d, H:i" }}</span>
           </td>
 
-          <!-- Trigger -->
+          <!-- Review Status -->
           <td class="px-4 py-3">
-            <span class="mono-sm text-loscl dark:text-doscl">{{ run.triggered_by }}</span>
+            {% if run.review_status == 'accepted' %}
+              <span class="inline-flex items-center gap-1 label-sm px-2 py-0.5 rounded-full bg-green-500/15 text-green-400 border border-green-500/30">Accepted</span>
+            {% elif run.review_status == 'rejected' %}
+              <span class="inline-flex items-center gap-1 label-sm px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30">Rejected</span>
+            {% elif run.review_status == 'under_review' %}
+              <span class="inline-flex items-center gap-1 label-sm px-2 py-0.5 rounded-full bg-accent/15 text-accent border border-accent/30">Under Review</span>
+            {% else %}
+              <span class="inline-flex items-center gap-1 label-sm px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">Pending Review</span>
+            {% endif %}
+            {% if run.reviewed_by %}
+              <div class="mono-sm text-[10px] text-loscl dark:text-doscl mt-0.5">by {{ run.reviewed_by.username }}</div>
+            {% endif %}
+            {% if run.review_notes %}
+              <div class="body-sm text-[11px] text-loscl dark:text-doscl mt-0.5">{{ run.review_notes|truncatechars:45 }}</div>
+            {% endif %}
           </td>
+
+          {% if can_review %}
+          <td class="px-4 py-3 text-right">
+            <form method="post" action="{% url 'energy:review_optimization' run.pk %}" class="inline-flex items-center gap-1 flex-wrap justify-end">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="list">
+              <button type="submit" name="action" value="accept" class="px-2 py-1 rounded border border-green-500/40 bg-green-500/10 text-green-400 text-[11px] font-semibold hover:bg-green-500/20">Accept</button>
+              <button type="submit" name="action" value="review" class="px-2 py-1 rounded border border-accent/40 bg-accent/10 text-accent text-[11px] font-semibold hover:bg-accent/20">Review</button>
+              <button type="submit" name="action" value="reject" class="px-2 py-1 rounded border border-red-500/40 bg-red-500/10 text-red-400 text-[11px] font-semibold hover:bg-red-500/20">Reject</button>
+            </form>
+          </td>
+          {% endif %}
 
         </tr>
         {% empty %}
         <tr>
-          <td colspan="8" class="px-5 py-16 text-center">
+          <td colspan="9" class="px-5 py-16 text-center">
             <div class="flex flex-col items-center gap-3">
               <span class="material-symbols-outlined text-[48px] text-doscl dark:text-doscl opacity-40">tune</span>
               <p class="title-md text-loscl dark:text-doscl">No optimization runs yet</p>
