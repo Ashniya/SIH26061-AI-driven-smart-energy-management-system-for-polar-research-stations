@@ -1,0 +1,597 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <script>if(localStorage.getItem('polargrid-theme')!=='light')document.documentElement.classList.add('dark');</script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'accent': '#38BDF8',
+            'accent-deep': '#0369A1',
+            'on-accent': '#06131D',
+            'success': '#10B981',
+            'warning': '#F59E0B',
+            'error': '#EF4444',
+            'light-surface': '#F1F7FB',
+            'light-on-surface': '#0B1520',
+            'light-surface-container': '#FFFFFF',
+            'light-surface-container-low': '#E4F0F8',
+            'light-on-surface-container-low': '#475E75',
+            'light-outline': '#C2D6E8',
+            'light-outline-variant': '#D9E6F2',
+            'dark-surface': '#0A0C0E',
+            'dark-on-surface': '#F1F5F9',
+            'dark-surface-container': '#121519',
+            'dark-surface-container-low': '#181C22',
+            'dark-on-surface-container-low': '#94A3B8',
+            'dark-outline': '#2A3038',
+            'dark-outline-variant': '#1F242B',
+          },
+          fontFamily: {
+            headline: ['Alata', 'sans-serif'],
+            body: ['Instrument Sans', 'sans-serif'],
+            title: ['Instrument Sans', 'sans-serif'],
+            label: ['Instrument Sans', 'sans-serif'],
+            mono: ['Spline Sans Mono', 'monospace'],
+          },
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex">
+    <!-- Persistent Left Sidebar -->
+    <aside id="sidebar" class="hidden lg:flex lg:w-60 lg:flex-col shrink-0 min-h-screen border-r border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container">
+      <div class="h-14 px-4 border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center">
+        <div>
+          <span class="font-headline text-lg font-bold block leading-none tracking-wider">POLARGRID</span>
+          <span class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low block mt-1">ADMIN CONSOLE</span>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-3 flex flex-col justify-between overflow-y-auto" aria-label="Primary Navigation">
+        <div class="flex flex-col gap-4">
+          <div>
+            <span class="px-2 font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low block mb-1">Navigation</span>
+            <ul class="flex flex-col gap-1 mb-3">
+              <li><a href="/" class="flex items-center gap-2 px-2 py-1.5 rounded text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-accent font-body text-sm"><span class="material-symbols-outlined text-[18px] text-accent">public</span><span>Public Landing Portal</span></a></li>
+            </ul>
+
+            <span class="px-2 font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low block mb-1">Fleet Command</span>
+            <ul class="flex flex-col gap-1">
+              <li><a href="{% url 'energy:admin_dashboard' %}" class="flex items-center gap-2 px-2 py-1.5 rounded text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">shield_person</span><span>Fleet Overview</span></a></li>
+              <li><a href="{% url 'stations:list' %}" class="flex items-center gap-2 px-2 py-1.5 rounded text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">location_on</span><span>Station Profiles</span></a></li>
+              <li><a href="{% url 'alerts:list' %}" class="flex items-center justify-between px-2 py-1.5 rounded text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span><span>Alerts &amp; Incidents</span></span><span class="px-1.5 py-0.5 rounded-full bg-accent text-on-accent font-mono text-xs tabular-nums">{{ active_alert_count }}</span></a></li>
+            </ul>
+          </div>
+
+          <div>
+            <span class="px-2 font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low block mb-1">Role Dashboards</span>
+            <ul class="flex flex-col gap-1">
+              <li><a href="{% url 'energy:operator_dashboard' %}" class="flex items-center gap-2 px-2 py-1.5 rounded text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">bolt</span><span>Energy Operator Desk</span></a></li>
+              <li><a href="{% url 'energy:researcher_dashboard' %}" class="flex items-center gap-2 px-2 py-1.5 rounded text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">science</span><span>Researcher Portal</span></a></li>
+            </ul>
+          </div>
+
+          <div>
+            <span class="px-2 font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low block mb-1">DevOps &amp; Administration</span>
+            <ul class="flex flex-col gap-1">
+              <li><a href="{% url 'accounts:user_management' %}" class="flex items-center gap-2 px-2 py-1.5 rounded text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">manage_accounts</span><span>User &amp; Station Management</span></a></li>
+              <li><a href="{% url 'energy:devops_infrastructure' %}" aria-current="page" class="flex items-center gap-2 px-2 py-1.5 rounded bg-accent/10 border border-accent/40 text-accent font-label text-sm font-semibold"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">cloud</span><span>DevOps &amp; Infrastructure</span></a></li>
+              <li><a href="/health/" target="_blank" class="flex items-center gap-2 px-2 py-1.5 rounded text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">dns</span><span>System Health (/health/)</span></a></li>
+              <li><a href="{% url 'energy:optimization_list' %}" class="flex items-center gap-2 px-2 py-1.5 rounded text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">description</span><span>Audit Reports</span></a></li>
+              <li><a href="/admin/" target="_blank" class="flex items-center gap-2 px-2 py-1.5 rounded text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span><span>Django Admin</span></a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="w-full flex items-center gap-2 px-2 py-1.5 rounded text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span><span>Sign Out</span></button>
+          </form>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="h-14 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container px-4 lg:px-6 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button type="button" id="mobile-menu-btn" aria-label="Open navigation" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant">
+            <span class="material-symbols-outlined text-[20px]">menu</span>
+          </button>
+          <a href="{% url 'energy:admin_dashboard' %}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-light-outline dark:border-dark-outline text-xs font-label hover:border-accent transition-colors">
+            <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+            Fleet Command
+          </a>
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-accent/30 bg-accent/10 text-accent font-mono text-xs">
+            <span class="w-2 h-2 rounded-full bg-success animate-pulse"></span>
+            INFRASTRUCTURE SUITE · PYTHON {{ devops_info.runtime.python_version }}
+          </span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button type="button" id="theme-toggle" class="px-2.5 py-1 rounded border border-light-outline-variant dark:border-dark-outline-variant text-xs font-label flex items-center gap-1 hover:border-accent">
+            <span class="material-symbols-outlined text-[15px]">contrast</span>
+            <span id="theme-label">Theme</span>
+          </button>
+          <div class="hidden sm:flex items-center gap-2 pl-2 border-l border-light-outline-variant dark:border-dark-outline-variant">
+            <span class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">{{ request.user.username }}</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-4 lg:p-6 space-y-6 max-w-[1440px] w-full mx-auto">
+
+        <!-- Hero Header -->
+        <section class="relative overflow-hidden rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-gradient-to-br from-light-surface-container via-light-surface-container to-accent/10 dark:from-dark-surface-container dark:via-dark-surface-container dark:to-accent/10 p-5 lg:p-6">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-accent/15 text-accent border border-accent/30 uppercase tracking-widest">POLARGRID CLOUD &amp; EDGE OPS</span>
+                <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-success/15 text-success border border-success/30">LIVE CONFIG PARSER</span>
+              </div>
+              <h1 class="font-headline text-2xl lg:text-3xl tracking-tight">DevOps &amp; Infrastructure Console</h1>
+              <p class="font-body text-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low mt-1 max-w-2xl">
+                Unified visibility into AWS Terraform provisioning, Docker multi-container services, Ansible edge automation, Nagios telemetry probes, and live Django runtime health.
+              </p>
+            </div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <button type="button" id="probe-health-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-accent text-on-accent font-label text-xs font-semibold hover:opacity-90 transition-opacity shadow-sm cursor-pointer">
+                <span class="material-symbols-outlined text-[16px]">monitor_heart</span>
+                Run Live /health/ Probe
+              </button>
+              <a href="/admin/" target="_blank" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container font-label text-xs font-semibold hover:border-accent transition-colors">
+                <span class="material-symbols-outlined text-[16px]">admin_panel_settings</span>
+                Django Admin
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Live Health Probe Alert Banner (shown on Run Live /health/ Probe click) -->
+        <div id="health-alert-banner" role="alert" class="hidden rounded-xl border px-4 py-3 flex items-center justify-between gap-3 transition-all">
+          <div class="flex items-center gap-3 min-w-0">
+            <span id="health-alert-icon" class="material-symbols-outlined text-[22px] shrink-0">check_circle</span>
+            <div class="min-w-0">
+              <div id="health-alert-title" class="font-label text-sm font-semibold">Live /health/ Probe Successful</div>
+              <div id="health-alert-detail" class="font-mono text-xs opacity-90 truncate">HTTP 200 OK</div>
+            </div>
+          </div>
+          <button type="button" id="health-alert-close" aria-label="Dismiss alert" class="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 shrink-0">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+
+        <!-- 4 Stack Summary Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-4 flex flex-col justify-between gap-3 hover:border-accent/60 transition-colors">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Terraform AWS IaC</span>
+              <span class="material-symbols-outlined text-accent text-[20px]">hub</span>
+            </div>
+            <div>
+              <div class="font-headline text-3xl">{{ devops_info.terraform_resources|length }} <span class="text-sm font-mono text-light-on-surface-container-low dark:text-dark-on-surface-container-low">resources</span></div>
+              <p class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low mt-1">VPC 10.0.0.0/16 · EC2 + RDS PG16</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant font-mono text-[11px]">
+              <span class="text-success">{% if devops_info.terraform_exists %}● MANIFEST READY{% else %}○ MISSING{% endif %}</span>
+              <span class="text-light-on-surface-container-low dark:text-dark-on-surface-container-low">terraform/main.tf</span>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-4 flex flex-col justify-between gap-3 hover:border-accent/60 transition-colors">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Docker Compose</span>
+              <span class="material-symbols-outlined text-accent text-[20px]">deployed_code</span>
+            </div>
+            <div>
+              <div class="font-headline text-3xl">{{ devops_info.docker_services|length }} <span class="text-sm font-mono text-light-on-surface-container-low dark:text-dark-on-surface-container-low">services</span></div>
+              <p class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low mt-1">Gunicorn :8080 + Postgres 16 Alpine</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant font-mono text-[11px]">
+              <span class="text-success">{% if devops_info.docker_compose_exists %}● COMPOSE READY{% else %}○ MISSING{% endif %}</span>
+              <span class="text-light-on-surface-container-low dark:text-dark-on-surface-container-low">docker-compose.yml</span>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-4 flex flex-col justify-between gap-3 hover:border-accent/60 transition-colors">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Ansible Automation</span>
+              <span class="material-symbols-outlined text-accent text-[20px]">terminal</span>
+            </div>
+            <div>
+              <div class="font-headline text-3xl">{{ devops_info.ansible_plays|length }} <span class="text-sm font-mono text-light-on-surface-container-low dark:text-dark-on-surface-container-low">plays</span></div>
+              <p class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low mt-1">Roles: django_app, nginx, NRPE</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant font-mono text-[11px]">
+              <span class="text-success">{% if devops_info.ansible_exists %}● PLAYBOOK READY{% else %}○ MISSING{% endif %}</span>
+              <span class="text-light-on-surface-container-low dark:text-dark-on-surface-container-low">ansible/site.yml</span>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-4 flex flex-col justify-between gap-3 hover:border-accent/60 transition-colors">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Nagios &amp; Health Probe</span>
+              <span class="material-symbols-outlined text-accent text-[20px]">ecg_heart</span>
+            </div>
+            <div>
+              <div class="font-headline text-3xl">{{ devops_info.nagios_checks|length }} <span class="text-sm font-mono text-light-on-surface-container-low dark:text-dark-on-surface-container-low">probes</span></div>
+              <p id="kpi-health-latency" class="font-mono text-xs text-accent mt-1">Checking /health/...</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant font-mono text-[11px]">
+              <span id="kpi-health-badge" class="text-success">● PROBING</span>
+              <span class="text-light-on-surface-container-low dark:text-dark-on-surface-container-low">services.cfg</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Deployment Topology & Live Runtime Diagnostics -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+          <!-- Pipeline Topology -->
+          <div class="xl:col-span-7 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-5">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="font-title text-sm font-semibold">End-to-End Infrastructure Pipeline</h2>
+                <span class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Cloud Provisioning &rarr; Edge Rollout &rarr; Container Runtime &rarr; Monitoring</span>
+              </div>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-accent/10 text-accent border border-accent/30">SIH26061</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-stretch">
+              <div class="p-3 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/60 dark:bg-dark-surface-container-low flex flex-col gap-1.5">
+                <div class="flex items-center gap-1.5 text-accent font-mono text-xs font-semibold">
+                  <span class="material-symbols-outlined text-[16px]">cloud_queue</span> 1. Terraform
+                </div>
+                <p class="text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Provisions VPC, Public/Private Subnets, Security Groups, EC2 &amp; RDS Postgres 16.</p>
+              </div>
+              <div class="p-3 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/60 dark:bg-dark-surface-container-low flex flex-col gap-1.5">
+                <div class="flex items-center gap-1.5 text-accent font-mono text-xs font-semibold">
+                  <span class="material-symbols-outlined text-[16px]">settings_suggest</span> 2. Ansible
+                </div>
+                <p class="text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Configures Nginx reverse proxy, Gunicorn systemd unit &amp; Nagios NRPE agents.</p>
+              </div>
+              <div class="p-3 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/60 dark:bg-dark-surface-container-low flex flex-col gap-1.5">
+                <div class="flex items-center gap-1.5 text-accent font-mono text-xs font-semibold">
+                  <span class="material-symbols-outlined text-[16px]">view_in_ar</span> 3. Docker
+                </div>
+                <p class="text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Runs isolated Python 3.12 Gunicorn container + persistent PostgreSQL volume.</p>
+              </div>
+              <div class="p-3 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/60 dark:bg-dark-surface-container-low flex flex-col gap-1.5">
+                <div class="flex items-center gap-1.5 text-accent font-mono text-xs font-semibold">
+                  <span class="material-symbols-outlined text-[16px]">radar</span> 4. Nagios
+                </div>
+                <p class="text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Polls HTTP <code>/health/</code> every 2 min plus CPU, RAM, Disk &amp; Gunicorn procs.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Runtime Diagnostics -->
+          <div class="xl:col-span-5 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-title text-sm font-semibold">Active Node Runtime Diagnostics</h2>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-success/15 text-success">LOCAL NODE</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 font-mono text-xs">
+              <div class="p-2.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface">
+                <span class="text-[10px] text-light-on-surface-container-low dark:text-dark-on-surface-container-low block">PYTHON / DJANGO</span>
+                <span class="font-semibold">{{ devops_info.runtime.python_version }} / {{ devops_info.runtime.django_version }}</span>
+              </div>
+              <div class="p-2.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface">
+                <span class="text-[10px] text-light-on-surface-container-low dark:text-dark-on-surface-container-low block">DATABASE ENGINE</span>
+                <span class="font-semibold">{{ devops_info.runtime.db_engine }}{% if devops_info.runtime.db_size_kb %} ({{ devops_info.runtime.db_size_kb }} KB){% endif %}</span>
+              </div>
+              <div class="p-2.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface">
+                <span class="text-[10px] text-light-on-surface-container-low dark:text-dark-on-surface-container-low block">FLEET TELEMETRY</span>
+                <span class="font-semibold">{{ stations|length }} Stations · {{ total_readings_count }} Readings</span>
+              </div>
+              <div class="p-2.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface">
+                <span class="text-[10px] text-light-on-surface-container-low dark:text-dark-on-surface-container-low block">MILP RUNS / MODE</span>
+                <span class="font-semibold">{{ total_runs_count }} Runs · {% if devops_info.runtime.debug_mode %}DEV{% else %}PROD{% endif %}</span>
+              </div>
+            </div>
+            <div id="health-probe-output" class="p-2.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low font-mono text-[11px] text-light-on-surface-container-low dark:text-dark-on-surface-container-low">
+              GET /health/ &rarr; waiting for probe...
+            </div>
+          </div>
+        </section>
+
+        <!-- Interactive Stack Inspector -->
+        <section class="rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container overflow-hidden">
+          <div class="px-5 pt-4 border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-1 overflow-x-auto" role="tablist">
+              <button type="button" data-tab="terraform" class="devops-tab px-4 py-2.5 font-label text-xs font-semibold border-b-2 border-accent text-accent">Terraform ({{ devops_info.terraform_resources|length }})</button>
+              <button type="button" data-tab="docker" class="devops-tab px-4 py-2.5 font-label text-xs font-semibold border-b-2 border-transparent text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-accent">Docker &amp; Compose ({{ devops_info.docker_services|length }})</button>
+              <button type="button" data-tab="ansible" class="devops-tab px-4 py-2.5 font-label text-xs font-semibold border-b-2 border-transparent text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-accent">Ansible ({{ devops_info.ansible_plays|length }})</button>
+              <button type="button" data-tab="nagios" class="devops-tab px-4 py-2.5 font-label text-xs font-semibold border-b-2 border-transparent text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-accent">Nagios Checks ({{ devops_info.nagios_checks|length }})</button>
+            </div>
+            <span class="font-mono text-[11px] text-light-on-surface-container-low dark:text-dark-on-surface-container-low pb-2">READ-ONLY MANIFEST INSPECTOR</span>
+          </div>
+
+          <!-- Tab 1: Terraform -->
+          <div id="tab-terraform" class="devops-panel p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-title text-sm font-semibold">AWS Infrastructure Resources (<code class="px-1.5 py-0.5 rounded bg-accent/10 text-accent font-mono text-xs">terraform/main.tf</code>)</h3>
+                <p class="text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low mt-0.5">Review <code class="px-1 py-0.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low font-mono text-[11px]">terraform plan</code> output before applying to production AWS accounts.</p>
+              </div>
+              <button type="button" data-copy="cd terraform && terraform init && terraform plan" class="copy-cmd-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-light-outline dark:border-dark-outline font-mono text-xs hover:border-accent">
+                <span class="material-symbols-outlined text-[14px]">content_copy</span>
+                Copy CLI Command
+              </button>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="overflow-x-auto border border-light-outline-variant dark:border-dark-outline-variant rounded-lg">
+                <table class="w-full text-left font-mono text-xs">
+                  <thead class="bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant">
+                    <tr>
+                      <th class="px-3 py-2">#</th>
+                      <th class="px-3 py-2">Resource Type</th>
+                      <th class="px-3 py-2">Identifier</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+                    {% for rtype, rname in devops_info.terraform_resources %}
+                    <tr class="hover:bg-light-surface-container-low/40 dark:hover:bg-dark-surface-container-low/40">
+                      <td class="px-3 py-2 text-light-on-surface-container-low dark:text-dark-on-surface-container-low">{{ forloop.counter }}</td>
+                      <td class="px-3 py-2 text-accent">{{ rtype }}</td>
+                      <td class="px-3 py-2 font-semibold">{{ rname }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" class="px-3 py-4 text-center">No Terraform resources found.</td></tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+              <pre class="p-3.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface font-mono text-[11px] overflow-auto max-h-80 leading-relaxed">{{ devops_info.terraform_raw }}</pre>
+            </div>
+          </div>
+
+          <!-- Tab 2: Docker -->
+          <div id="tab-docker" class="devops-panel hidden p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-title text-sm font-semibold">Docker Multi-Container Stack (<code class="px-1.5 py-0.5 rounded bg-accent/10 text-accent font-mono text-xs">docker-compose.yml</code> &amp; <code class="px-1.5 py-0.5 rounded bg-accent/10 text-accent font-mono text-xs">Dockerfile</code>)</h3>
+                <p class="text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low mt-0.5">Web container runs Gunicorn on port 8080; PostgreSQL 16 Alpine includes <code class="px-1 py-0.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low font-mono text-[11px]">pg_isready</code> healthchecks.</p>
+              </div>
+              <button type="button" data-copy="docker-compose up --build -d" class="copy-cmd-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-light-outline dark:border-dark-outline font-mono text-xs hover:border-accent">
+                <span class="material-symbols-outlined text-[14px]">content_copy</span>
+                Copy CLI Command
+              </button>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div>
+                <div class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low mb-1.5">docker-compose.yml</div>
+                <pre class="p-3.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface font-mono text-[11px] overflow-auto max-h-80 leading-relaxed">{{ devops_info.docker_compose_raw }}</pre>
+              </div>
+              <div>
+                <div class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low mb-1.5">Dockerfile</div>
+                <pre class="p-3.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface font-mono text-[11px] overflow-auto max-h-80 leading-relaxed">{{ devops_info.dockerfile_raw }}</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Ansible -->
+          <div id="tab-ansible" class="devops-panel hidden p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-title text-sm font-semibold">Ansible Edge Configuration (<code class="px-1.5 py-0.5 rounded bg-accent/10 text-accent font-mono text-xs">ansible/site.yml</code> &amp; <code class="px-1.5 py-0.5 rounded bg-accent/10 text-accent font-mono text-xs">deploy.yml</code>)</h3>
+                <p class="text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low mt-0.5">Managed hosts: {% for h in devops_info.ansible_hosts %}<code class="px-1.5 py-0.5 rounded bg-accent/10 text-accent">{{ h }}</code> {% endfor %}</p>
+              </div>
+              <button type="button" data-copy="ansible-playbook -i ansible/inventory/hosts.yml ansible/site.yml" class="copy-cmd-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-light-outline dark:border-dark-outline font-mono text-xs hover:border-accent">
+                <span class="material-symbols-outlined text-[14px]">content_copy</span>
+                Copy CLI Command
+              </button>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="space-y-2">
+                <div class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low">Plays &amp; Provisioning Tasks ({{ devops_info.ansible_tasks|length }} tasks)</div>
+                <ul class="space-y-1.5 max-h-80 overflow-auto pr-1">
+                  {% for play in devops_info.ansible_plays %}
+                  <li class="px-3 py-2 rounded border border-accent/30 bg-accent/10 font-mono text-xs flex items-center gap-2">
+                    <span class="material-symbols-outlined text-accent text-[15px]">play_arrow</span>
+                    <span class="font-semibold">{{ play }}</span>
+                  </li>
+                  {% endfor %}
+                  {% for task in devops_info.ansible_tasks %}
+                  <li class="px-3 py-1.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface font-mono text-xs flex items-center gap-2">
+                    <span class="material-symbols-outlined text-success text-[15px]">check_circle</span>
+                    <span>{{ task }}</span>
+                  </li>
+                  {% endfor %}
+                </ul>
+              </div>
+              <div>
+                <div class="font-mono text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low mb-1.5">ansible/site.yml</div>
+                <pre class="p-3.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface font-mono text-[11px] overflow-auto max-h-80 leading-relaxed">{{ devops_info.ansible_raw }}</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 4: Nagios -->
+          <div id="tab-nagios" class="devops-panel hidden p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-title text-sm font-semibold">Nagios Service Probes (<code class="px-1.5 py-0.5 rounded bg-accent/10 text-accent font-mono text-xs">monitoring/nagios/services.cfg</code>)</h3>
+                <p class="text-xs text-light-on-surface-container-low dark:text-dark-on-surface-container-low mt-0.5">Monitored hosts: {% for h in devops_info.nagios_hosts %}<code class="px-1.5 py-0.5 rounded bg-accent/10 text-accent">{{ h }}</code> {% endfor %}</p>
+              </div>
+              <button type="button" data-copy="nagios -v /etc/nagios/nagios.cfg" class="copy-cmd-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-light-outline dark:border-dark-outline font-mono text-xs hover:border-accent">
+                <span class="material-symbols-outlined text-[14px]">content_copy</span>
+                Copy CLI Command
+              </button>
+            </div>
+            <div class="overflow-x-auto border border-light-outline-variant dark:border-dark-outline-variant rounded-lg">
+              <table class="w-full text-left font-mono text-xs">
+                <thead class="bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant">
+                  <tr>
+                    <th class="px-4 py-2.5">Service Check</th>
+                    <th class="px-4 py-2.5">Command</th>
+                    <th class="px-4 py-2.5">Interval</th>
+                    <th class="px-4 py-2.5">Max Retries</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+                  {% for chk in devops_info.nagios_checks %}
+                  <tr class="hover:bg-light-surface-container-low/40 dark:hover:bg-dark-surface-container-low/40">
+                    <td class="px-4 py-2.5 font-semibold text-accent">{{ chk.description }}</td>
+                    <td class="px-4 py-2.5">{{ chk.command }}</td>
+                    <td class="px-4 py-2.5">{{ chk.interval_min }} min</td>
+                    <td class="px-4 py-2.5">{{ chk.max_attempts }}</td>
+                  </tr>
+                  {% empty %}
+                  <tr><td colspan="4" class="px-4 py-4 text-center">No Nagios checks defined.</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Theme toggle
+      const themeBtn = document.getElementById('theme-toggle');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          try { localStorage.setItem('polargrid-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        });
+      }
+
+      // Mobile sidebar
+      const menuBtn = document.getElementById('mobile-menu-btn');
+      const sidebar = document.getElementById('sidebar');
+      if (menuBtn && sidebar) {
+        menuBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('hidden');
+          sidebar.classList.toggle('fixed');
+          sidebar.classList.toggle('inset-y-0');
+          sidebar.classList.toggle('left-0');
+          sidebar.classList.toggle('z-50');
+        });
+      }
+
+      // Tab switcher
+      const tabs = document.querySelectorAll('.devops-tab');
+      const panels = document.querySelectorAll('.devops-panel');
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const target = tab.dataset.tab;
+          tabs.forEach(t => {
+            t.classList.remove('border-accent', 'text-accent');
+            t.classList.add('border-transparent', 'text-light-on-surface-container-low', 'dark:text-dark-on-surface-container-low');
+          });
+          tab.classList.add('border-accent', 'text-accent');
+          tab.classList.remove('border-transparent', 'text-light-on-surface-container-low', 'dark:text-dark-on-surface-container-low');
+          panels.forEach(p => {
+            p.classList.toggle('hidden', p.id !== 'tab-' + target);
+          });
+        });
+      });
+
+      // Copy CLI command buttons
+      document.querySelectorAll('.copy-cmd-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cmd = btn.dataset.copy;
+          if (navigator.clipboard && cmd) {
+            navigator.clipboard.writeText(cmd).then(() => {
+              const orig = btn.innerHTML;
+              btn.textContent = 'Copied!';
+              setTimeout(() => { btn.innerHTML = orig; }, 1400);
+            });
+          }
+        });
+      });
+
+      // Live /health/ probe with success/error alert banner
+      const alertBanner = document.getElementById('health-alert-banner');
+      const alertIcon = document.getElementById('health-alert-icon');
+      const alertTitle = document.getElementById('health-alert-title');
+      const alertDetail = document.getElementById('health-alert-detail');
+      const alertClose = document.getElementById('health-alert-close');
+      if (alertClose && alertBanner) {
+        alertClose.addEventListener('click', () => alertBanner.classList.add('hidden'));
+      }
+
+      function showProbeAlert(isSuccess, title, detail) {
+        if (!alertBanner) return;
+        alertBanner.classList.remove(
+          'hidden',
+          'border-success/40', 'bg-success/10', 'text-success',
+          'border-error/40', 'bg-error/10', 'text-error'
+        );
+        if (isSuccess) {
+          alertBanner.classList.add('border-success/40', 'bg-success/10', 'text-success');
+          if (alertIcon) alertIcon.textContent = 'check_circle';
+        } else {
+          alertBanner.classList.add('border-error/40', 'bg-error/10', 'text-error');
+          if (alertIcon) alertIcon.textContent = 'error';
+        }
+        if (alertTitle) alertTitle.textContent = title;
+        if (alertDetail) alertDetail.textContent = detail;
+      }
+
+      function runHealthProbe(interactive) {
+        const badgeEl = document.getElementById('kpi-health-badge');
+        const latEl = document.getElementById('kpi-health-latency');
+        const outEl = document.getElementById('health-probe-output');
+        const probeBtn = document.getElementById('probe-health-btn');
+        if (interactive && probeBtn) {
+          probeBtn.disabled = true;
+          probeBtn.classList.add('opacity-70');
+        }
+        const t0 = performance.now();
+        fetch('/health/', { cache: 'no-store' })
+          .then(res => res.json().then(body => ({ ok: res.ok, status: res.status, body })))
+          .then(({ ok, status, body }) => {
+            const ms = Math.round(performance.now() - t0);
+            if (badgeEl) badgeEl.textContent = ok ? `● HTTP ${status} HEALTHY` : `● HTTP ${status}`;
+            if (latEl) latEl.textContent = `Live latency: ${ms} ms`;
+            if (outEl) outEl.textContent = `GET /health/ -> HTTP ${status} (${ms} ms) · ${JSON.stringify(body)}`;
+            if (interactive) {
+              showProbeAlert(
+                ok,
+                ok ? 'Live /health/ Probe Successful' : `Health Probe Returned HTTP ${status}`,
+                `HTTP ${status} OK · Latency: ${ms} ms · Response: ${JSON.stringify(body)}`
+              );
+            }
+          })
+          .catch(() => {
+            if (badgeEl) badgeEl.textContent = '● PROBE FAILED';
+            if (latEl) latEl.textContent = 'Unable to reach /health/';
+            if (outEl) outEl.textContent = 'GET /health/ -> connection error';
+            if (interactive) {
+              showProbeAlert(false, 'Live /health/ Probe Failed', 'Unable to connect to /health/ endpoint.');
+            }
+          })
+          .finally(() => {
+            if (interactive && probeBtn) {
+              probeBtn.disabled = false;
+              probeBtn.classList.remove('opacity-70');
+            }
+          });
+      }
+      runHealthProbe(false);
+      const probeBtn = document.getElementById('probe-health-btn');
+      if (probeBtn) probeBtn.addEventListener('click', () => runHealthProbe(true));
+    })();
+  </script>
+</body>
+</html>

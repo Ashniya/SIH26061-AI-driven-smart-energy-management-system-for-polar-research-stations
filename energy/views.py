@@ -315,14 +315,139 @@ def researcher_dashboard(request):
     })
 
 
+def _collect_devops_info():
+    """Parse real DevOps & Infrastructure configuration files from BASE_DIR."""
+    import re
+    import sys
+    import django as django_pkg
+
+    base = Path(settings.BASE_DIR)
+    info = {
+        'docker_compose_exists': False,
+        'docker_services': [],
+        'docker_compose_raw': '',
+        'dockerfile_raw': '',
+        'terraform_exists': False,
+        'terraform_resources': [],
+        'terraform_raw': '',
+        'ansible_exists': False,
+        'ansible_plays': [],
+        'ansible_hosts': [],
+        'ansible_raw': '',
+        'nagios_exists': False,
+        'nagios_services': [],
+        'nagios_checks': [],
+        'nagios_hosts': [],
+        'nagios_raw': '',
+    }
+
+    compose_path = base / 'docker-compose.yml'
+    if compose_path.exists():
+        info['docker_compose_exists'] = True
+        try:
+            content = compose_path.read_text(encoding='utf-8')
+            info['docker_compose_raw'] = content
+            svc_match = re.search(r'^services:\s*\n(.*?)(?:^\w+:|\Z)', content, re.MULTILINE | re.DOTALL)
+            svc_block = svc_match.group(1) if svc_match else ''
+            info['docker_services'] = re.findall(r'^  ([a-zA-Z0-9_-]+):\s*$', svc_block, re.MULTILINE)
+        except Exception:
+            pass
+
+    dockerfile_path = base / 'Dockerfile'
+    if dockerfile_path.exists():
+        try:
+            info['dockerfile_raw'] = dockerfile_path.read_text(encoding='utf-8')
+        except Exception:
+            pass
+
+    tf_path = base / 'terraform' / 'main.tf'
+    if tf_path.exists():
+        info['terraform_exists'] = True
+        try:
+            content = tf_path.read_text(encoding='utf-8')
+            info['terraform_raw'] = content
+            info['terraform_resources'] = re.findall(r'^resource "(\w+)" "(\w+)"', content, re.MULTILINE)
+        except Exception:
+            pass
+
+    ansible_path = base / 'ansible' / 'site.yml'
+    ansible_deploy = base / 'ansible' / 'deploy.yml'
+    ansible_inv = base / 'ansible' / 'inventory' / 'hosts.yml'
+    info['ansible_tasks'] = []
+    if ansible_path.exists():
+        info['ansible_exists'] = True
+        try:
+            content = ansible_path.read_text(encoding='utf-8')
+            info['ansible_raw'] = content
+            plays = re.findall(r'^- name: (.+)', content, re.MULTILINE)
+            tasks = re.findall(r'^    - name: (.+)', content, re.MULTILINE)
+            if ansible_deploy.exists():
+                dep_content = ansible_deploy.read_text(encoding='utf-8')
+                plays.extend(re.findall(r'^- name: (.+)', dep_content, re.MULTILINE))
+                tasks.extend(re.findall(r'^    - name: (.+)', dep_content, re.MULTILINE))
+            info['ansible_plays'] = plays
+            info['ansible_tasks'] = tasks
+        except Exception:
+            pass
+    if ansible_inv.exists():
+        try:
+            inv_content = ansible_inv.read_text(encoding='utf-8')
+            info['ansible_hosts'] = re.findall(r'^        ([a-zA-Z0-9_-]+):\s*$', inv_content, re.MULTILINE)
+        except Exception:
+            pass
+
+    nagios_svc = base / 'monitoring' / 'nagios' / 'services.cfg'
+    nagios_hosts = base / 'monitoring' / 'nagios' / 'hosts.cfg'
+    if nagios_svc.exists():
+        info['nagios_exists'] = True
+        try:
+            content = nagios_svc.read_text(encoding='utf-8')
+            info['nagios_raw'] = content
+            info['nagios_services'] = re.findall(r'service_description\s+(.+)', content)
+            blocks = re.findall(r'define service\s*\{([^}]*)\}', content, re.DOTALL)
+            checks = []
+            for blk in blocks:
+                desc = re.search(r'service_description\s+(.+)', blk)
+                cmd = re.search(r'check_command\s+(.+)', blk)
+                interval = re.search(r'check_interval\s+(\d+)', blk)
+                attempts = re.search(r'max_check_attempts\s+(\d+)', blk)
+                checks.append({
+                    'description': desc.group(1).strip() if desc else 'Check',
+                    'command': cmd.group(1).strip() if cmd else '—',
+                    'interval_min': interval.group(1) if interval else '5',
+                    'max_attempts': attempts.group(1) if attempts else '3',
+                })
+            info['nagios_checks'] = checks
+        except Exception:
+            pass
+    if nagios_hosts.exists():
+        try:
+            h_content = nagios_hosts.read_text(encoding='utf-8')
+            info['nagios_hosts'] = re.findall(r'host_name\s+(.+)', h_content)
+        except Exception:
+            pass
+
+    db_conf = settings.DATABASES.get('default', {})
+    db_engine = db_conf.get('ENGINE', '').split('.')[-1]
+    db_name = str(db_conf.get('NAME', ''))
+    db_size_kb = None
+    if db_engine == 'sqlite3' and db_name and Path(db_name).exists():
+        db_size_kb = round(Path(db_name).stat().st_size / 1024.0, 1)
+
+    info['runtime'] = {
+        'python_version': sys.version.split()[0],
+        'django_version': django_pkg.get_version(),
+        'db_engine': db_engine.upper(),
+        'db_size_kb': db_size_kb,
+        'debug_mode': settings.DEBUG,
+    }
+    return info
+
+
 @login_required
 def admin_dashboard(request):
     """Administrator dashboard — global fleet command."""
-    try:
-        profile = request.user.profile
-        is_admin = profile.is_administrator() or request.user.is_superuser
-    except AttributeError:
-        is_admin = request.user.is_superuser
+    _, _, is_admin = _get_operator_context(request)
     if not is_admin:
         return redirect('energy:dashboard')
 
@@ -343,53 +468,7 @@ def admin_dashboard(request):
         except Exception:
             pass
 
-    # Read DevOps config files (actual content, not fake status)
-    devops_info = {}
-    import re
-
-    # Docker Compose services
-    compose_path = Path(settings.BASE_DIR) / 'docker-compose.yml'
-    if compose_path.exists():
-        devops_info['docker_compose_exists'] = True
-        try:
-            content = compose_path.read_text()
-            services = re.findall(r'^  (\w+):\s*$', content, re.MULTILINE)
-            devops_info['docker_services'] = services
-        except Exception:
-            devops_info['docker_services'] = []
-
-    # Terraform info
-    tf_path = Path(settings.BASE_DIR) / 'terraform' / 'main.tf'
-    if tf_path.exists():
-        devops_info['terraform_exists'] = True
-        try:
-            content = tf_path.read_text()
-            resources = re.findall(r'^resource "(\w+)" "(\w+)"', content, re.MULTILINE)
-            devops_info['terraform_resources'] = resources
-        except Exception:
-            devops_info['terraform_resources'] = []
-
-    # Ansible playbook info
-    ansible_path = Path(settings.BASE_DIR) / 'ansible' / 'site.yml'
-    if ansible_path.exists():
-        devops_info['ansible_exists'] = True
-        try:
-            content = ansible_path.read_text()
-            plays = re.findall(r'- name: (.+)', content)
-            devops_info['ansible_plays'] = plays
-        except Exception:
-            devops_info['ansible_plays'] = []
-
-    # Nagios service checks
-    nagios_svc = Path(settings.BASE_DIR) / 'monitoring' / 'nagios' / 'services.cfg'
-    if nagios_svc.exists():
-        devops_info['nagios_exists'] = True
-        try:
-            content = nagios_svc.read_text()
-            svc_descs = re.findall(r'service_description\s+(.+)', content)
-            devops_info['nagios_services'] = svc_descs
-        except Exception:
-            devops_info['nagios_services'] = []
+    devops_info = _collect_devops_info()
 
     # Compute fleet KPIs from latest readings
     total_gen = sum(
@@ -421,6 +500,27 @@ def admin_dashboard(request):
         'avg_re': round(avg_re, 1),
         'active_alert_count_admin': active_alerts.count(),
         'page_title': 'POLARGRID — Administrator Dashboard',
+    })
+
+
+@login_required
+def devops_infrastructure(request):
+    """Enhanced DevOps & Infrastructure Console for administrators."""
+    _, _, is_admin = _get_operator_context(request)
+    if not is_admin:
+        return redirect('energy:dashboard')
+
+    stations = Station.objects.all()
+    active_alerts = Alert.objects.filter(is_active=True)
+    devops_info = _collect_devops_info()
+
+    return render(request, 'energy/devops_infrastructure.html', {
+        'stations': stations,
+        'devops_info': devops_info,
+        'active_alert_count': active_alerts.count(),
+        'total_runs_count': OptimizationRun.objects.count(),
+        'total_readings_count': EnergyReading.objects.count(),
+        'page_title': 'POLARGRID — DevOps & Infrastructure Console',
     })
 
 

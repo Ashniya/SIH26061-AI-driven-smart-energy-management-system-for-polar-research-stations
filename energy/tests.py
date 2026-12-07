@@ -203,3 +203,28 @@ class EnergyTests(TestCase):
         self.assertEqual(resp.status_code, 302)
         run.refresh_from_db()
         self.assertEqual(run.review_status, 'pending_review')
+
+    def test_devops_infrastructure_page_admin_only(self):
+        # Non-admin operator is redirected away from devops page
+        UserProfile.objects.create(
+            user=self.user,
+            role='station_operator',
+            station_affiliation='HIMA',
+        )
+        self.client.login(username='energyop', password='Password123!')
+        denied = self.client.get(reverse('energy:devops_infrastructure'))
+        self.assertEqual(denied.status_code, 302)
+
+        # Administrator sees the enhanced DevOps & Infrastructure Console
+        admin_user = User.objects.create_superuser(username='devadmin', password='Password123!')
+        UserProfile.objects.create(user=admin_user, role='administrator')
+        self.client.login(username='devadmin', password='Password123!')
+        resp = self.client.get(reverse('energy:devops_infrastructure'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'DevOps &amp; Infrastructure Console')
+        self.assertContains(resp, 'Terraform AWS IaC')
+        self.assertContains(resp, 'Docker Compose')
+        self.assertContains(resp, 'Nagios Service Probes')
+        self.assertContains(resp, 'id="health-alert-banner"')
+        self.assertEqual(resp.context['devops_info']['docker_services'], ['web', 'db'])
+        self.assertEqual(len(resp.context['devops_info']['ansible_plays']), 2)

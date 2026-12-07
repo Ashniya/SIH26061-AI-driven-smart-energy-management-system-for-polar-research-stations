@@ -119,7 +119,7 @@
             <span class="px-gutter-sm font-label text-xs uppercase tracking-wider text-light-on-surface-container-low dark:text-dark-on-surface-container-low block mb-gutter-xs">DevOps &amp; Administration</span>
             <ul class="flex flex-col gap-gutter-xs">
               <li><a href="{% url 'accounts:user_management' %}" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px] text-accent" aria-hidden="true">manage_accounts</span><span>User &amp; Station Management</span></a></li>
-              <li><a href="#devops-section" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px] text-accent" aria-hidden="true">cloud</span><span>DevOps &amp; Infrastructure</span></a></li>
+              <li><a href="{% url 'energy:devops_infrastructure' %}" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px] text-accent" aria-hidden="true">cloud</span><span>DevOps &amp; Infrastructure</span></a></li>
               <li><a href="#users-section" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">group</span><span>User &amp; Role Assignments</span></a></li>
               <li><a href="/health/" target="_blank" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">dns</span><span>System Health (/health/)</span></a></li>
               <li><a href="{% url 'energy:optimization_list' %}" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-container-low dark:text-dark-on-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">description</span><span>Audit Reports</span></a></li>
@@ -482,9 +482,15 @@
               <span class="font-mono text-xs text-accent-deep dark:text-accent uppercase tracking-wider">INFRASTRUCTURE SUITE</span>
               <h2 class="font-headline text-xl mt-0.5">DevOps &amp; Infrastructure Administration</h2>
             </div>
-            <span class="px-gutter-sm py-0.5 rounded-sm border border-warning/40 bg-warning/10 text-warning font-mono text-xs">
-              CONFIGURATION REFERENCE · DIRECT CLI PROTECTED
-            </span>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-gutter-sm py-0.5 rounded-sm border border-warning/40 bg-warning/10 text-warning font-mono text-xs">
+                CONFIGURATION REFERENCE · DIRECT CLI PROTECTED
+              </span>
+              <a href="{% url 'energy:devops_infrastructure' %}" class="px-3 py-1 rounded-sm bg-accent text-on-accent font-label text-xs font-semibold hover:opacity-90 transition-opacity inline-flex items-center gap-1">
+                <span>Open Infrastructure Console</span>
+                <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+              </a>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-gutter-md">

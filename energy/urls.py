@@ -7,6 +7,7 @@ app_name = 'energy'
 urlpatterns = [
     path('dashboard/', views.dashboard, name='dashboard'),
     path('admin-dashboard/', views.admin_dashboard, name='admin_dashboard'),
+    path('devops/', views.devops_infrastructure, name='devops_infrastructure'),
     path('optimizations/', views.optimization_list, name='optimization_list'),
     path('optimizations/<int:run_id>/review/', views.review_optimization, name='review_optimization'),
     path('optimize/<str:station_code>/', views.trigger_optimization, name='trigger_optimization'),

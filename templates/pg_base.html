@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
 
   <!-- Tailwind CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -69,7 +69,22 @@
     .font-headline { font-family: 'Alata', sans-serif; }
     .font-body { font-family: 'Instrument Sans', sans-serif; }
     .font-mono { font-family: 'Spline Sans Mono', monospace; }
-    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20; vertical-align: middle; }
+    .material-symbols-outlined {
+      font-family: 'Material Symbols Outlined';
+      font-weight: normal;
+      font-style: normal;
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
 
     /* Typography scale */
     .label-sm  { font-size: 11px; font-weight: 600; }
@@ -88,6 +103,7 @@
     ::-webkit-scrollbar-thumb { background: #C2D6E8; border-radius: 2px; }
 
     /* Sidebar nav active state */
+    .nav-item { white-space: nowrap; }
     .nav-item.active { background: rgba(56,189,248,.12); color: #38BDF8 !important; }
     .nav-item.active .material-symbols-outlined { color: #38BDF8; }
   </style>
@@ -149,7 +165,7 @@
           <span class="ml-auto label-sm px-1.5 py-0.5 rounded {% if critical_alert_count > 0 %}bg-error{% else %}bg-warning{% endif %} text-white">{{ active_alert_count }}</span>
         {% endif %}
       </a>
-      <a href="/admin/auth/user/"
+      <a href="{% url 'accounts:user_management' %}"
          class="nav-item flex items-center gap-2 px-3 py-2 rounded-lg text-los dark:text-dos hover:bg-lscl dark:hover:bg-dscl body-md transition-colors">
         <span class="material-symbols-outlined text-[18px]">manage_accounts</span> Manage Roles
       </a>
@@ -158,7 +174,11 @@
       <div class="px-2 pt-3 pb-1">
         <span class="label-sm text-doscl dark:text-doscl text-loscl uppercase tracking-wider">DevOps</span>
       </div>
-      <a href="/health/"
+      <a href="{% url 'energy:devops_infrastructure' %}"
+         class="nav-item flex items-center gap-2 px-3 py-2 rounded-lg text-los dark:text-dos hover:bg-lscl dark:hover:bg-dscl body-md transition-colors">
+        <span class="material-symbols-outlined text-[18px]">cloud</span> DevOps &amp; Infra
+      </a>
+      <a href="/health/" target="_blank"
          class="nav-item flex items-center gap-2 px-3 py-2 rounded-lg text-los dark:text-dos hover:bg-lscl dark:hover:bg-dscl body-md transition-colors">
         <span class="material-symbols-outlined text-[18px]">monitor_heart</span> Health Check
       </a>
@@ -232,10 +252,13 @@
        class="flex items-center gap-2 px-3 py-2 rounded-lg text-los dark:text-dos hover:bg-lscl dark:hover:bg-dscl body-md transition-colors">
       <span class="material-symbols-outlined text-[18px]">person</span> Profile
     </a>
-    <a href="{% url 'accounts:logout' %}"
-       class="flex items-center gap-2 px-3 py-2 rounded-lg text-los dark:text-dos hover:bg-lscl dark:hover:bg-dscl body-md transition-colors">
-      <span class="material-symbols-outlined text-[18px]">logout</span> Sign Out
-    </a>
+    <form method="post" action="{% url 'accounts:logout' %}">
+      {% csrf_token %}
+      <button type="submit"
+         class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-los dark:text-dos hover:bg-lscl dark:hover:bg-dscl body-md transition-colors text-left">
+        <span class="material-symbols-outlined text-[18px]">logout</span> Sign Out
+      </button>
+    </form>
   </div>
   {% endif %}
 </aside>
