@@ -1,29 +1,455 @@
-{% extends "base.html" %}
+{% extends "pg_base.html" %}
+
+{% block title %}24-Hour Weather Forecast — {{ station.name }}{% endblock %}
+{% block page_heading %}Weather Forecast{% endblock %}
+
+{% block extra_head %}
+<style>
+  .forecast-hero-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: end;
+    gap: 1.5rem;
+  }
+  @media (min-width: 768px) {
+    .forecast-hero-layout {
+      grid-template-columns: minmax(0, 1fr) 16rem;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block sidebar_nav %}
+<div class="px-2 pt-3 pb-1">
+  <span class="label-sm text-loscl dark:text-doscl uppercase tracking-wider">Forecasting</span>
+</div>
+<a href="{% url 'forecasting:list' station.code %}"
+   class="nav-item active flex items-center gap-2 px-3 py-2 rounded-lg text-los dark:text-dos body-md transition-colors"
+   aria-current="page">
+  <span class="material-symbols-outlined text-[18px]">monitoring</span> 24-Hour Weather
+</a>
+{% endblock %}
 
 {% block content %}
-<div class="page-header">
-  <h1 class="page-title">{{ page_title }}</h1>
+<div id="weather-forecast"
+     data-weather-url="{% url 'stations:readings_api' station.code %}?mode=forecast"
+     class="space-y-5">
+  <section class="relative overflow-hidden rounded-2xl border border-sky-400/20 p-6 sm:p-8"
+           style="background: radial-gradient(ellipse at 82% 18%, rgba(14,165,233,.22), transparent 38%), linear-gradient(125deg, #0b1220 0%, #10243a 58%, #132d46 100%);">
+    <div class="relative forecast-hero-layout">
+      <div class="max-w-2xl">
+        <div class="flex flex-wrap items-center gap-2 mb-4">
+          <span class="inline-flex items-center gap-2 rounded-full border border-sky-300/25 bg-sky-300/10 px-3 py-1 font-mono text-[10px] tracking-wider text-sky-200">
+            <span class="h-1.5 w-1.5 rounded-full bg-sky-300"></span>
+            OPEN-METEO FORECAST
+          </span>
+          <span class="font-mono text-[10px] text-slate-300">HOURLY · 24-HOUR OUTLOOK</span>
+        </div>
+        <p class="font-mono text-xs uppercase tracking-[0.18em] text-sky-200/75">{{ station.code }} · {{ station.get_region_display }}</p>
+        <h1 class="mt-2 font-headline text-3xl text-white sm:text-4xl">Weather, hour by hour</h1>
+        <p class="mt-2 text-sm text-slate-300">{{ station.name }} · {{ station.latitude }}°, {{ station.longitude }}°</p>
+        <p class="mt-1 text-xs text-slate-400">Forecast values for this station's coordinates. Times below use your device's local timezone.</p>
+      </div>
+      <div class="rounded-xl border border-white/10 bg-white/5 px-5 py-4 backdrop-blur-sm">
+        <div class="font-mono text-[10px] uppercase tracking-widest text-slate-400">Your local date &amp; time</div>
+        <div id="forecast-current-time" class="mt-1 font-headline text-3xl tracking-wide text-white">--:--:--</div>
+        <div id="forecast-current-date" class="mt-1 text-sm text-slate-300">Loading date…</div>
+        <div id="forecast-timezone" class="mt-1 font-mono text-[10px] text-sky-200/80"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <article class="rounded-xl border border-lo dark:border-do bg-lsc dark:bg-dsc p-4">
+      <div class="flex items-center justify-between">
+        <span class="label-sm uppercase tracking-wider text-loscl dark:text-doscl">First forecast hour</span>
+        <span class="material-symbols-outlined text-[20px] text-sky-400">thermostat</span>
+      </div>
+      <div id="forecast-current-temp" class="mt-3 font-headline text-3xl text-los dark:text-dos">—</div>
+      <div id="forecast-current-condition" class="mt-1 body-sm text-loscl dark:text-doscl">Waiting for weather data</div>
+      <div id="forecast-current-hour-time" class="mt-1 font-mono text-[10px] text-loscl dark:text-doscl"></div>
+    </article>
+    <article class="rounded-xl border border-lo dark:border-do bg-lsc dark:bg-dsc p-4">
+      <div class="flex items-center justify-between">
+        <span class="label-sm uppercase tracking-wider text-loscl dark:text-doscl">Peak wind · 24 hours</span>
+        <span class="material-symbols-outlined text-[20px] text-cyan-400">air</span>
+      </div>
+      <div id="forecast-peak-wind" class="mt-3 font-headline text-3xl text-los dark:text-dos">—</div>
+      <div class="mt-1 body-sm text-loscl dark:text-doscl">Maximum forecast wind speed</div>
+    </article>
+    <article class="rounded-xl border border-lo dark:border-do bg-lsc dark:bg-dsc p-4">
+      <div class="flex items-center justify-between">
+        <span class="label-sm uppercase tracking-wider text-loscl dark:text-doscl">Peak precipitation chance</span>
+        <span class="material-symbols-outlined text-[20px] text-indigo-400">rainy</span>
+      </div>
+      <div id="forecast-peak-precip" class="mt-3 font-headline text-3xl text-los dark:text-dos">—</div>
+      <div class="mt-1 body-sm text-loscl dark:text-doscl">Highest hourly probability</div>
+    </article>
+    <article class="rounded-xl border border-lo dark:border-do bg-lsc dark:bg-dsc p-4">
+      <div class="flex items-center justify-between">
+        <span class="label-sm uppercase tracking-wider text-loscl dark:text-doscl">Forecast coverage</span>
+        <span class="material-symbols-outlined text-[20px] text-emerald-400">schedule</span>
+      </div>
+      <div id="forecast-coverage" class="mt-3 font-headline text-3xl text-los dark:text-dos">—</div>
+      <div class="mt-1 body-sm text-loscl dark:text-doscl">Hourly forecast points received</div>
+    </article>
+  </div>
+
+  <section class="overflow-hidden rounded-xl border border-lo dark:border-do bg-lsc dark:bg-dsc">
+    <div class="flex flex-col gap-3 border-b border-lo dark:border-do px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <div>
+        <h2 class="title-md flex items-center gap-2 text-los dark:text-dos">
+          <span class="material-symbols-outlined text-[19px] text-accent">query_stats</span>
+          24-hour weather trend
+        </h2>
+        <p id="forecast-status" class="mt-1 body-sm text-loscl dark:text-doscl" role="status" aria-live="polite">Requesting the weather forecast…</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex rounded-lg border border-lo dark:border-do p-0.5" role="group" aria-label="Select chart metric">
+          <button type="button" class="forecast-metric rounded-md bg-accent/10 px-2.5 py-1.5 mono-sm text-accent hover:text-accent" data-metric="temp" aria-pressed="true">Temperature</button>
+          <button type="button" class="forecast-metric rounded-md px-2.5 py-1.5 mono-sm text-loscl dark:text-doscl hover:text-accent" data-metric="wind_speed_ms" aria-pressed="false">Wind</button>
+          <button type="button" class="forecast-metric rounded-md px-2.5 py-1.5 mono-sm text-loscl dark:text-doscl hover:text-accent" data-metric="irradiance_wm2" aria-pressed="false">Solar</button>
+        </div>
+        <button id="forecast-refresh" type="button"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-lo dark:border-do px-3 py-1.5 mono-sm text-los dark:text-dos hover:border-accent hover:text-accent transition-colors">
+          <span class="material-symbols-outlined text-[16px]">refresh</span> Refresh forecast
+        </button>
+      </div>
+    </div>
+    <div class="px-3 py-4 sm:px-5">
+      <div class="mb-3 flex items-center gap-4 body-sm text-loscl dark:text-doscl">
+        <span id="forecast-chart-label" class="font-semibold text-los dark:text-dos">Temperature (°C)</span>
+        <span id="forecast-chart-range" class="font-mono text-[10px]"></span>
+      </div>
+      <svg id="forecast-chart" viewBox="0 0 1000 260" role="img" aria-label="Hourly weather forecast chart"
+           class="block h-56 w-full overflow-visible"></svg>
+      <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 border-t border-lo dark:border-do pt-3 font-mono text-[10px] text-loscl dark:text-doscl">
+        <span>Temperature: °C</span>
+        <span>Wind speed: m/s</span>
+        <span>Solar radiation: W/m²</span>
+        <span>Precipitation chance: %</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="mb-3 flex flex-wrap items-end justify-between gap-2">
+      <div>
+        <h2 class="title-md text-los dark:text-dos">Hourly conditions</h2>
+        <p class="mt-1 body-sm text-loscl dark:text-doscl">Temperature, wind, cloud cover and precipitation probability from the hourly forecast.</p>
+      </div>
+      <span class="font-mono text-[10px] text-loscl dark:text-doscl">LOCAL DATE &amp; TIME</span>
+    </div>
+    <div id="forecast-hourly" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div class="col-span-full rounded-xl border border-lo dark:border-do bg-lsc dark:bg-dsc p-8 text-center body-sm text-loscl dark:text-doscl">
+        Hourly forecast data will appear here when the weather service responds.
+      </div>
+    </div>
+  </section>
+
+  <section class="overflow-hidden rounded-xl border border-lo dark:border-do bg-lsc dark:bg-dsc">
+    <div class="border-b border-lo dark:border-do px-5 py-4">
+      <h2 class="title-md text-los dark:text-dos">Stored forecast runs</h2>
+      <p class="mt-1 body-sm text-loscl dark:text-doscl">Records saved for this station. These are separate from the live weather outlook above.</p>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[700px]">
+        <thead>
+          <tr class="border-b border-lo dark:border-do bg-lscl/50 dark:bg-dscl/30">
+            <th class="label-sm px-5 py-3 text-left uppercase tracking-wider text-loscl dark:text-doscl">Run</th>
+            <th class="label-sm px-4 py-3 text-left uppercase tracking-wider text-loscl dark:text-doscl">Type</th>
+            <th class="label-sm px-4 py-3 text-left uppercase tracking-wider text-loscl dark:text-doscl">Horizon</th>
+            <th class="label-sm px-4 py-3 text-left uppercase tracking-wider text-loscl dark:text-doscl">MAE</th>
+            <th class="label-sm px-4 py-3 text-left uppercase tracking-wider text-loscl dark:text-doscl">RMSE</th>
+            <th class="label-sm px-4 py-3 text-left uppercase tracking-wider text-loscl dark:text-doscl">Model</th>
+            <th class="label-sm px-4 py-3 text-left uppercase tracking-wider text-loscl dark:text-doscl">Created (UTC)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-lo dark:divide-do">
+          {% for f in forecasts %}
+          <tr class="hover:bg-lscl/40 dark:hover:bg-dscl/40 transition-colors">
+            <td class="px-5 py-3"><a class="mono-md text-accent hover:underline" href="{% url 'forecasting:detail' f.pk %}">#{{ f.pk }}</a></td>
+            <td class="px-4 py-3 body-sm text-los dark:text-dos">{{ f.get_forecast_type_display }}</td>
+            <td class="px-4 py-3 mono-sm text-los dark:text-dos">{{ f.horizon_hours }} h</td>
+            <td class="px-4 py-3 mono-sm text-los dark:text-dos">{% if f.mae != None %}{{ f.mae|floatformat:3 }}{% else %}—{% endif %}</td>
+            <td class="px-4 py-3 mono-sm text-los dark:text-dos">{% if f.rmse != None %}{{ f.rmse|floatformat:3 }}{% else %}—{% endif %}</td>
+            <td class="px-4 py-3 body-sm text-los dark:text-dos">{{ f.model_name|default:"—" }}</td>
+            <td class="px-4 py-3 mono-sm text-loscl dark:text-doscl">{{ f.created_at|date:"M d, Y H:i" }} UTC</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="px-5 py-8 text-center body-sm text-loscl dark:text-doscl">No forecast runs are stored for this station.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <aside class="flex items-start gap-3 rounded-xl border border-sky-500/20 bg-sky-500/5 p-4">
+    <span class="material-symbols-outlined mt-0.5 text-[20px] text-sky-400">info</span>
+    <p class="body-sm leading-relaxed text-loscl dark:text-doscl">
+      Weather values come from Open-Meteo for this station's coordinates. They are forecast data, not station observations.
+      This page does not present modeled electrical demand or estimated generation as weather measurements. If the weather feed is unavailable, the page reports that rather than substituting sample values.
+    </p>
+  </aside>
 </div>
-<div class="table-container">
-  <table class="data-table">
-    <thead>
-      <tr><th>#</th><th>Type</th><th>Horizon (h)</th><th>MAE</th><th>RMSE</th><th>Model</th><th>Created</th></tr>
-    </thead>
-    <tbody>
-      {% for f in forecasts %}
-      <tr>
-        <td><a href="{% url 'forecasting:detail' f.pk %}">{{ f.pk }}</a></td>
-        <td>{{ f.get_forecast_type_display }}</td>
-        <td>{{ f.horizon_hours }}</td>
-        <td>{% if f.mae %}{{ f.mae|floatformat:3 }}{% else %}—{% endif %}</td>
-        <td>{% if f.rmse %}{{ f.rmse|floatformat:3 }}{% else %}—{% endif %}</td>
-        <td>{{ f.model_name }}</td>
-        <td>{{ f.created_at|date:"M d, H:i" }}</td>
-      </tr>
-      {% empty %}
-      <tr><td colspan="7" class="empty-cell">No forecasts yet.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  (function() {
+    const root = document.getElementById('weather-forecast');
+    const statusEl = document.getElementById('forecast-status');
+    const hourlyEl = document.getElementById('forecast-hourly');
+    const chartEl = document.getElementById('forecast-chart');
+    const metricButtons = Array.from(document.querySelectorAll('.forecast-metric'));
+    let readings = [];
+    let selectedMetric = 'temp';
+
+    const metricInfo = {
+      temp: { label: 'Temperature', unit: '°C', color: '#38bdf8' },
+      wind_speed_ms: { label: 'Wind speed', unit: 'm/s', color: '#34d399' },
+      irradiance_wm2: { label: 'Solar radiation', unit: 'W/m²', color: '#fbbf24' }
+    };
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('forecast-current-time').textContent =
+        new Intl.DateTimeFormat(undefined, {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hourCycle: 'h23'
+        }).format(now);
+      document.getElementById('forecast-current-date').textContent =
+        new Intl.DateTimeFormat(undefined, {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        }).format(now);
+      document.getElementById('forecast-timezone').textContent =
+        Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local timezone';
+    }
+
+    function weatherDescription(code) {
+      const descriptions = {
+        0: 'Clear sky',
+        1: 'Mainly clear',
+        2: 'Partly cloudy',
+        3: 'Overcast',
+        45: 'Fog',
+        48: 'Freezing fog',
+        51: 'Light drizzle',
+        53: 'Drizzle',
+        55: 'Dense drizzle',
+        56: 'Freezing drizzle',
+        57: 'Dense freezing drizzle',
+        61: 'Light rain',
+        63: 'Rain',
+        65: 'Heavy rain',
+        66: 'Freezing rain',
+        67: 'Heavy freezing rain',
+        71: 'Light snow',
+        73: 'Snow',
+        75: 'Heavy snow',
+        77: 'Snow grains',
+        80: 'Rain showers',
+        81: 'Rain showers',
+        82: 'Heavy rain showers',
+        85: 'Snow showers',
+        86: 'Heavy snow showers',
+        95: 'Thunderstorm',
+        96: 'Thunderstorm with hail',
+        99: 'Thunderstorm with hail'
+      };
+      return Number.isInteger(code) && descriptions[code] ? descriptions[code] : 'Condition unavailable';
+    }
+
+    function validNumber(value) {
+      return typeof value === 'number' && Number.isFinite(value);
+    }
+
+    function formatted(value, digits) {
+      return validNumber(value) ? value.toFixed(digits) : '—';
+    }
+
+    function localDate(value, options) {
+      return new Intl.DateTimeFormat(undefined, options).format(new Date(value));
+    }
+
+    function renderHourly() {
+      hourlyEl.innerHTML = readings.map(function(item) {
+        const time = localDate(item.ts, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+        const weekday = localDate(item.ts, { weekday: 'short' });
+        const date = localDate(item.ts, { month: 'short', day: 'numeric' });
+        const condition = weatherDescription(item.weather_code);
+        const rain = validNumber(item.precipitation_probability_pct)
+          ? formatted(item.precipitation_probability_pct, 0) + '%'
+          : '—';
+        const cloud = validNumber(item.cloud_cover_pct)
+          ? formatted(item.cloud_cover_pct, 0) + '%'
+          : '—';
+        return '<article class="rounded-xl border border-lo dark:border-do bg-lsc dark:bg-dsc p-4">' +
+          '<div class="flex items-start justify-between gap-2">' +
+            '<div><div class="font-mono text-xs font-semibold text-accent">' + weekday + ' · ' + date + '</div>' +
+              '<div class="mt-1 font-headline text-xl text-los dark:text-dos">' + time + '</div></div>' +
+            '<span class="rounded-full bg-sky-500/10 px-2 py-1 text-right text-[10px] font-medium text-sky-600 dark:text-sky-300">' + condition + '</span>' +
+          '</div>' +
+          '<div class="mt-4 grid grid-cols-2 gap-3 border-t border-lo dark:border-do pt-3">' +
+            '<div><div class="label-sm text-loscl dark:text-doscl">Temperature</div><div class="mono-md mt-1 text-los dark:text-dos">' + formatted(item.temp, 1) + ' °C</div></div>' +
+            '<div><div class="label-sm text-loscl dark:text-doscl">Wind</div><div class="mono-md mt-1 text-los dark:text-dos">' + formatted(item.wind_speed_ms, 1) + ' m/s</div></div>' +
+            '<div><div class="label-sm text-loscl dark:text-doscl">Precipitation chance</div><div class="mono-md mt-1 text-los dark:text-dos">' + rain + '</div></div>' +
+            '<div><div class="label-sm text-loscl dark:text-doscl">Cloud cover</div><div class="mono-md mt-1 text-los dark:text-dos">' + cloud + '</div></div>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+    }
+
+    function renderChart() {
+      const metric = metricInfo[selectedMetric];
+      const values = readings.map(function(item) { return item[selectedMetric]; });
+      if (!values.every(validNumber)) {
+        chartEl.innerHTML = '<text x="500" y="130" text-anchor="middle" fill="#94a3b8" font-size="14">Chart data is incomplete for this metric.</text>';
+        return;
+      }
+
+      const width = 1000;
+      const height = 260;
+      const left = 54;
+      const right = 18;
+      const top = 18;
+      const bottom = 34;
+      let minimum = Math.min.apply(null, values);
+      let maximum = Math.max.apply(null, values);
+      if (minimum === maximum) {
+        minimum -= 1;
+        maximum += 1;
+      }
+      const padding = (maximum - minimum) * 0.12;
+      minimum -= padding;
+      maximum += padding;
+      const chartWidth = width - left - right;
+      const chartHeight = height - top - bottom;
+      const x = function(index) { return left + index * chartWidth / (values.length - 1); };
+      const y = function(value) { return top + (maximum - value) * chartHeight / (maximum - minimum); };
+      const points = values.map(function(value, index) {
+        return x(index).toFixed(1) + ',' + y(value).toFixed(1);
+      }).join(' ');
+      const grid = [];
+      for (let tick = 0; tick <= 4; tick++) {
+        const tickValue = maximum - (maximum - minimum) * tick / 4;
+        const tickY = top + chartHeight * tick / 4;
+        grid.push('<line x1="' + left + '" y1="' + tickY + '" x2="' + (width - right) + '" y2="' + tickY + '" stroke="currentColor" stroke-opacity=".12"/>' +
+          '<text x="' + (left - 10) + '" y="' + (tickY + 4) + '" text-anchor="end" fill="#94a3b8" font-size="11">' + tickValue.toFixed(1) + '</text>');
+      }
+      const labels = [0, 6, 12, 18, values.length - 1].map(function(index) {
+        const time = localDate(readings[index].ts, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+        return '<text x="' + x(index) + '" y="' + (height - 8) + '" text-anchor="middle" fill="#94a3b8" font-size="11">' + time + '</text>';
+      }).join('');
+      const circles = values.map(function(value, index) {
+        return '<circle cx="' + x(index) + '" cy="' + y(value) + '" r="3" fill="' + metric.color + '"/>';
+      }).join('');
+
+      chartEl.innerHTML = grid.join('') +
+        '<polyline points="' + points + '" fill="none" stroke="' + metric.color + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+        circles + labels;
+      document.getElementById('forecast-chart-label').textContent = metric.label + ' (' + metric.unit + ')';
+      document.getElementById('forecast-chart-range').textContent =
+        formatted(Math.min.apply(null, values), 1) + ' — ' + formatted(Math.max.apply(null, values), 1) + ' ' + metric.unit;
+      chartEl.setAttribute('aria-label', 'Hourly ' + metric.label.toLowerCase() + ' forecast in ' + metric.unit);
+    }
+
+    function renderForecast(data) {
+      if (!Array.isArray(data.readings) || data.readings.length !== 24) {
+        throw new Error('The weather service did not return a complete 24-hour forecast.');
+      }
+      readings = data.readings;
+      if (!readings.every(function(item) {
+        return item && Number.isFinite(Date.parse(item.ts)) &&
+          validNumber(item.temp) && validNumber(item.wind_speed_ms) &&
+          validNumber(item.irradiance_wm2);
+      })) {
+        throw new Error('The weather service returned incomplete hourly weather data.');
+      }
+
+      document.getElementById('forecast-current-temp').textContent = formatted(readings[0].temp, 1) + ' °C';
+      document.getElementById('forecast-current-condition').textContent = weatherDescription(readings[0].weather_code);
+      document.getElementById('forecast-current-hour-time').textContent =
+        'Valid at ' + localDate(readings[0].ts, { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+      const windValues = readings.map(function(item) { return item.wind_speed_ms; });
+      document.getElementById('forecast-peak-wind').textContent =
+        formatted(Math.max.apply(null, windValues), 1) + ' m/s';
+      const precipitationValues = readings
+        .map(function(item) { return item.precipitation_probability_pct; })
+        .filter(validNumber);
+      document.getElementById('forecast-peak-precip').textContent = precipitationValues.length
+        ? formatted(Math.max.apply(null, precipitationValues), 0) + '%'
+        : '—';
+      document.getElementById('forecast-coverage').textContent = readings.length + ' hours';
+      renderHourly();
+      renderChart();
+      statusEl.textContent = '24 hourly forecast points · Open-Meteo · forecast, not station observations';
+      statusEl.className = 'mt-1 body-sm text-emerald-600 dark:text-emerald-300';
+    }
+
+    async function loadForecast(forceRefresh) {
+      statusEl.textContent = forceRefresh ? 'Refreshing forecast from the weather service…' : 'Requesting the weather forecast…';
+      statusEl.className = 'mt-1 body-sm text-loscl dark:text-doscl';
+      const button = document.getElementById('forecast-refresh');
+      button.disabled = true;
+      try {
+        const url = new URL(root.dataset.weatherUrl, window.location.origin);
+        if (forceRefresh) url.searchParams.set('refresh', '1');
+        const response = await fetch(url.toString(), { credentials: 'same-origin' });
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || 'The weather service is unavailable.');
+        }
+        if (data.source !== 'weather_estimate') {
+          throw new Error('The response was not a weather forecast.');
+        }
+        renderForecast(data);
+      } catch (error) {
+        console.error('Unable to load the station weather forecast:', error);
+        readings = [];
+        const errorCard = document.createElement('div');
+        errorCard.className = 'col-span-full rounded-xl border border-red-500/30 bg-red-500/5 p-8 text-center body-sm text-red-600 dark:text-red-300';
+        errorCard.textContent = 'Weather forecast unavailable. ' + (error.message || 'Please try again later.');
+        hourlyEl.replaceChildren(errorCard);
+        chartEl.innerHTML = '<text x="500" y="130" text-anchor="middle" fill="#94a3b8" font-size="14">Weather forecast unavailable.</text>';
+        ['forecast-current-temp', 'forecast-peak-wind', 'forecast-peak-precip', 'forecast-coverage'].forEach(function(id) {
+          document.getElementById(id).textContent = '—';
+        });
+        document.getElementById('forecast-current-condition').textContent = 'No forecast data';
+        document.getElementById('forecast-current-hour-time').textContent = '';
+        statusEl.textContent = 'Weather feed unavailable · no sample data is shown';
+        statusEl.className = 'mt-1 body-sm text-red-600 dark:text-red-300';
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    metricButtons.forEach(function(button) {
+      button.addEventListener('click', function() {
+        selectedMetric = button.dataset.metric;
+        metricButtons.forEach(function(item) {
+          const active = item === button;
+          item.setAttribute('aria-pressed', String(active));
+          item.classList.toggle('bg-accent/10', active);
+          item.classList.toggle('text-accent', active);
+          item.classList.toggle('text-loscl', !active);
+          item.classList.toggle('dark:text-doscl', !active);
+        });
+        if (readings.length) renderChart();
+      });
+    });
+
+    document.getElementById('forecast-refresh').addEventListener('click', function() {
+      loadForecast(true);
+    });
+    updateClock();
+    window.setInterval(updateClock, 1000);
+    loadForecast(false);
+  })();
+</script>
 {% endblock %}

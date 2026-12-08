@@ -34,6 +34,8 @@ class ForecastingTests(TestCase):
         resp_list = self.client.get(reverse('forecasting:list', kwargs={'station_code': 'BHAR'}))
         self.assertEqual(resp_list.status_code, 200)
         self.assertContains(resp_list, 'hybrid_ensemble')
+        self.assertContains(resp_list, 'Weather, hour by hour')
+        self.assertContains(resp_list, 'OPEN-METEO FORECAST')
 
         resp_detail = self.client.get(reverse('forecasting:detail', kwargs={'pk': self.forecast.pk}))
         self.assertEqual(resp_detail.status_code, 200)

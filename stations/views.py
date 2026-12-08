@@ -90,7 +90,10 @@ def station_readings_api(request, code):
         })
 
     try:
-        data = get_estimated_readings(station)
+        data = get_estimated_readings(
+            station,
+            force_refresh=force_forecast and request.GET.get('refresh') == '1',
+        )
     except WeatherAPIError:
         return JsonResponse({
             'station': station.code,

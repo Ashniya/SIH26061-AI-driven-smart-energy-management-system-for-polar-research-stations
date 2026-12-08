@@ -309,7 +309,7 @@
     <div class="hidden sm:flex items-center gap-1 mono-sm text-doscl dark:text-doscl text-loscl
                 bg-lscl dark:bg-dscl border border-lo dark:border-do rounded-lg px-2 py-1">
       <span class="material-symbols-outlined text-[14px] text-accent">update</span>
-      <span id="pg-timestamp">{% now "H:i" %} UTC</span>
+      <span id="pg-timestamp">--:--</span>
     </div>
 
     <!-- Theme toggle -->
@@ -414,9 +414,20 @@
     var el = document.getElementById('pg-timestamp');
     if (el) {
       var now = new Date();
-      el.textContent = now.toUTCString().slice(17, 22) + ' UTC';
+      var localTime = new Intl.DateTimeFormat(undefined, {
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23'
+      }).format(now);
+      var timeZone = new Intl.DateTimeFormat(undefined, {
+        timeZoneName: 'short'
+      }).formatToParts(now).find(function(part) {
+        return part.type === 'timeZoneName';
+      }).value;
+      el.textContent = localTime + ' ' + timeZone;
     }
   }
+  updateClock();
   setInterval(updateClock, 30000);
 </script>
 

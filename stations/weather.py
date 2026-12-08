@@ -31,9 +31,13 @@ def _fetch_live_weather_horizon(station):
     params = {
         'latitude': float(station.latitude),
         'longitude': float(station.longitude),
-        'hourly': 'temperature_2m,wind_speed_10m,shortwave_radiation',
+        'hourly': (
+            'temperature_2m,wind_speed_10m,shortwave_radiation,'
+            'precipitation_probability,cloud_cover,weather_code'
+        ),
         'forecast_days': 2,
         'timezone': 'UTC',
+        'wind_speed_unit': 'ms',
     }
     try:
         response = requests.get(OPEN_METEO_URL, params=params, timeout=8)
@@ -49,7 +53,13 @@ def _fetch_live_weather_horizon(station):
         temperatures = hourly['temperature_2m']
         wind_speeds = hourly['wind_speed_10m']
         irradiance = hourly['shortwave_radiation']
-        if not (len(times) == len(temperatures) == len(wind_speeds) == len(irradiance)):
+        precipitation = hourly['precipitation_probability']
+        cloud_cover = hourly['cloud_cover']
+        weather_codes = hourly['weather_code']
+        if not (
+            len(times) == len(temperatures) == len(wind_speeds) == len(irradiance)
+            == len(precipitation) == len(cloud_cover) == len(weather_codes)
+        ):
             raise ValueError('Hourly weather arrays have different lengths.')
 
         now = django_timezone.now()
@@ -57,8 +67,14 @@ def _fetch_live_weather_horizon(station):
         end = start + timedelta(hours=FORECAST_HOURS)
         readings = []
 
-        for timestamp, temp, speed, radiation in zip(
-            times, temperatures, wind_speeds, irradiance
+        for timestamp, temp, speed, radiation, precipitation_pct, cloud_pct, weather_code in zip(
+            times,
+            temperatures,
+            wind_speeds,
+            irradiance,
+            precipitation,
+            cloud_cover,
+            weather_codes,
         ):
             if temp is None or speed is None or radiation is None:
                 continue
@@ -84,6 +100,9 @@ def _fetch_live_weather_horizon(station):
                 'temp': float(temp),
                 'wind_speed_ms': round(wind_speed, 2),
                 'irradiance_wm2': round(irrad_val, 2),
+                'precipitation_probability_pct': precipitation_pct,
+                'cloud_cover_pct': cloud_pct,
+                'weather_code': weather_code,
             })
     except (AttributeError, KeyError, TypeError, ValueError, OverflowError) as exc:
         logger.warning('Invalid Open-Meteo response for station %s: %s', station.code, exc)
@@ -113,14 +132,14 @@ def get_live_weather_horizon(station, force_refresh=False):
     return horizon
 
 
-def get_estimated_readings(station):
+def get_estimated_readings(station, force_refresh=False):
     """Return a cached 24-hour weather-based generation and demand outlook."""
-    cache_key = f'open_meteo_energy_estimate_{station.code}'
-    cached = cache.get(cache_key)
+    cache_key = f'open_meteo_energy_estimate_v2_{station.code}'
+    cached = None if force_refresh else cache.get(cache_key)
     if cached is not None:
         return cached
 
-    horizon = get_live_weather_horizon(station)
+    horizon = get_live_weather_horizon(station, force_refresh=force_refresh)
     readings = [
         {
             'ts': item['ts'],
@@ -128,6 +147,11 @@ def get_estimated_readings(station):
             'wind': item['wind'],
             'load': item['load'],
             'temp': item['temp'],
+            'wind_speed_ms': item['wind_speed_ms'],
+            'irradiance_wm2': item['irradiance_wm2'],
+            'precipitation_probability_pct': item['precipitation_probability_pct'],
+            'cloud_cover_pct': item['cloud_cover_pct'],
+            'weather_code': item['weather_code'],
         }
         for item in horizon
     ]
